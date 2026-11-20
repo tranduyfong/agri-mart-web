@@ -71,7 +71,7 @@ const OrderResultSection = () => {
   const isPending =
     order?.payment_method === 'VNPAY' && order.payment_status === 'UNPAID' && order.status === 'CONFIRMED';
   const awaitingConfirmation = order?.status === 'PENDING';
-  const isInProgress = !!order && !['COMPLETED', 'CANCELLED'].includes(order.status);
+  const isInProgress = !!order && !['COMPLETED', 'CANCELLED', 'RETURNED'].includes(order.status);
   // Khi đơn còn xử lý/chờ xác nhận, kiểm tra lại theo chu kỳ để cập nhật trạng thái và quyền tiếp tục trả tiền.
   useEffect(() => {
     if (!isInProgress) return;
@@ -129,7 +129,9 @@ const OrderResultSection = () => {
   const hasCancelledOrder = !!order?.orders.some((entry) => entry.status === 'CANCELLED');
   const totalToShow = isCod && hasCancelledOrder ? order?.amount_due : order?.total;
   const expired = !!order?.payment_expires_at && new Date(order.payment_expires_at) <= new Date();
-  const heading = reviewRequired
+  const heading = order?.status === 'RETURNED'
+    ? (order.return_info?.refund_status === 'COMPLETED' ? 'Đã hoàn đơn và hoàn tiền' : 'Đã hoàn đơn, đang chờ hoàn tiền')
+    : reviewRequired
     ? 'Đơn hàng cần được kiểm tra'
     : cancelled
       ? 'Đơn hàng đã hủy'
@@ -202,7 +204,11 @@ const OrderResultSection = () => {
               {formatPrice(totalToShow ?? order.total)}
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
-              {reviewRequired
+              {order.status === 'RETURNED'
+                ? order.return_info?.refund_status === 'COMPLETED'
+                  ? 'Cửa hàng đã xác nhận hoàn tiền cho đơn hàng này.'
+                  : 'Cửa hàng đã ghi nhận hoàn đơn và đang xử lý hoàn tiền cho bạn.'
+                : reviewRequired
                 ? 'Đơn đã hủy nhưng hệ thống có ghi nhận thanh toán. Vui lòng liên hệ cửa hàng để kiểm tra và hỗ trợ hoàn tiền.'
                 : cancelled
                   ? 'Đơn hàng đã kết thúc. Bạn có thể quay lại cửa hàng để chọn mua sản phẩm.'

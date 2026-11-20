@@ -5,6 +5,7 @@ const STATUSES: Record<string, [string, string]> = {
   CONFIRMED: ['Đang chuẩn bị', 'blue'],
   SHIPPING: ['Đang giao', 'blue'],
   COMPLETED: ['Hoàn tất', 'green'],
+  RETURNED: ['Đã hoàn đơn', 'purple'],
   CANCELLED: ['Đã hủy', 'red'],
   PUBLISHED: ['Đang bán', 'green'],
   DRAFT: ['Bản nháp', 'default'],

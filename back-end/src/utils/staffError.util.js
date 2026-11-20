@@ -28,6 +28,7 @@ const messages = {
     INVALID_ROWS: [400, 'Thông tin lô hàng không hợp lệ. Vui lòng kiểm tra lại file.'],
     SUPPLIER_NOT_FOUND: [400, 'Nhà cung cấp không tồn tại'],
     SUPPLIER_REQUIRED: [400, 'Vui lòng chọn nhà cung cấp trước khi nhập hàng'],
+    RETURN_STOCK_EXPIRED: [409, 'Có hàng đã hết hạn. Hãy hoàn đơn mà không nhập lại kho.'],
     PRODUCT_HAS_NO_IMAGE: [400, 'Sản phẩm cần có ảnh trước khi đăng bán'],
     IMAGE_REQUIRED: [400, 'Sản phẩm cần có ảnh trước khi đăng bán'],
     IMPORT_INVALID_ROWS: [400, 'File còn dòng lỗi. Vui lòng kiểm tra lại trước khi nhập.'],

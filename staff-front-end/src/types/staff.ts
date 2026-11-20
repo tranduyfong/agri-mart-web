@@ -99,6 +99,11 @@ export interface StaffOrder {
   created_at: string;
 }
 export interface OrderDetail extends StaffOrder {
+  return_info?: {
+    reason: string; returned_at: string | null; restocked: boolean; refund_amount: number;
+    refund_status: 'PENDING' | 'COMPLETED'; refunded_at: string | null;
+    refund_method: 'CASH' | 'BANK_TRANSFER' | null; refund_reference: string;
+  };
   shipping_address: { recipient_name: string; phone: string; email?: string; address_line: string };
   note: string;
   total_amount: number;

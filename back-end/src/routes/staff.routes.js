@@ -33,6 +33,7 @@ router.get('/orders', requirePermission('ORDER_MANAGE'), controller.getOrders);
 router.get('/orders/summary', requirePermission('ORDER_MANAGE'), controller.getOrderSummary);
 router.get('/orders/:id', requirePermission('ORDER_MANAGE'), controller.getOrder);
 router.patch('/orders/:id/status', requirePermission('ORDER_MANAGE'), controller.updateOrderStatus);
+router.post('/orders/:id/refund', requirePermission('ORDER_MANAGE'), controller.confirmOrderRefund);
 router.get('/promotions', requirePermission('PROMOTION_MANAGE'), controller.getPromotions);
 router.get('/promotions/:id', requirePermission('PROMOTION_MANAGE'), controller.getPromotion);
 router.post('/promotions', requirePermission('PROMOTION_MANAGE'), uploadImages, controller.savePromotion);
@@ -42,6 +43,7 @@ router.get('/banners', requirePermission('BANNER_MANAGE'), controller.getBanners
 router.get('/banners/:id', requirePermission('BANNER_MANAGE'), controller.getBanner);
 router.post('/banners', requirePermission('BANNER_MANAGE'), uploadImages, controller.saveBanner);
 router.put('/banners/:id', requirePermission('BANNER_MANAGE'), uploadImages, controller.saveBanner);
+router.get('/subscribers', requirePermission('NEWSLETTER_MANAGE'), controller.getSubscribers);
 router.get('/newsletters', requirePermission('NEWSLETTER_MANAGE'), controller.getNewsletters);
 router.get('/newsletters/:id', requirePermission('NEWSLETTER_MANAGE'), controller.getNewsletter);
 router.post('/newsletters', requirePermission('NEWSLETTER_MANAGE'), controller.saveNewsletter);

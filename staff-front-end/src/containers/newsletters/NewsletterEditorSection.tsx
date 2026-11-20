@@ -10,6 +10,7 @@ import LoadingCard from '../../components/LoadingCard';
 import MarkdownPreview from '../../components/MarkdownPreview';
 import ContentEditor from '../../components/ContentEditor';
 import StatusTag from '../../components/StatusTag';
+import SubscriberList from './SubscriberList';
 import { getErrorMessage } from '../../utils/errorMessage';
 import type { NewsletterDetail } from '../../types/staff';
 
@@ -112,6 +113,7 @@ const NewsletterEditor = ({
           </Space>
         )}
       </Form>
+      {!readOnly && <div className="mt-6"><SubscriberList /></div>}
       {readOnly && (
         <Panel title="Kết quả gửi">
           <Alert type="info" showIcon title={<StatusTag status={newsletter.status} />} className="mb-4" />

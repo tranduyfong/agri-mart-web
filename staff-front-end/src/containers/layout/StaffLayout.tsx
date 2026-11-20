@@ -24,10 +24,10 @@ const StaffLayout = () => {
   }, [section.label]);
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 overflow-y-auto border-r border-line/60 bg-white lg:block">
+      <aside tabIndex={0} aria-label="Menu nhân viên" className="sidebar-scroll fixed inset-y-0 left-0 z-40 hidden w-80 overflow-x-hidden overflow-y-auto border-r border-line/60 bg-white lg:block">
         <Sidebar />
       </aside>
-      <div className="min-w-0 lg:ml-64">
+      <div className="min-w-0 lg:ml-80">
         <header className="flex min-h-20 items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button

@@ -4,6 +4,8 @@ const crypto = require('crypto');
 const MarkdownIt = require('markdown-it');
 const Newsletter = require('../models/newsletter');
 const Subscriber = require('../models/subscriber');
+const User = require('../models/user');
+const { escapeRegex } = require('../utils/string.util');
 const transporter = require('../configs/mailer.config');
 const markdown = new MarkdownIt({ html: false, breaks: true });
 
@@ -26,6 +28,19 @@ const unsubscribe = async (token) => {
     if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('RESOURCE_NOT_FOUND');
     const result = await Subscriber.findOneAndUpdate({ unsubscribe_token: token }, { $set: { is_active: false } });
     if (!result) throw new Error('RESOURCE_NOT_FOUND');
+};
+
+// Chỉ lấy email đang đăng ký, không trả token hủy nhận tin.
+const getSubscribers = async (keyword, pagination) => {
+    const query = { is_active: true };
+    if (keyword) query.email = { $regex: escapeRegex(keyword), $options: 'i' };
+    const [subscribers, totalElements] = await Promise.all([
+        Subscriber.find(query).select('email created_at').sort({ email: 1, _id: 1 }).skip(pagination.offset).limit(pagination.pageSize).lean(),
+        Subscriber.countDocuments(query)
+    ]);
+    const users = await User.find({ email: { $in: subscribers.map((item) => item.email) } }).select('email full_name').lean();
+    return { items: subscribers.map((item) => ({ id: String(item._id), email: item.email,
+        full_name: users.find((user) => user.email === item.email)?.full_name || null, created_at: item.created_at })), totalElements };
 };
 
 // Lấy danh sách bản tin và thống kê phục vụ màn hình quản lý.
@@ -151,4 +166,4 @@ const recoverSending = async () => {
     await Newsletter.updateMany({ status: 'SENDING' }, { $set: { status: 'PARTIAL', sent_at: new Date() } });
 };
 
-module.exports = { subscribe, unsubscribe, getNewsletters, getNewsletter, saveNewsletter, sendNewsletter, recoverSending };
+module.exports = { subscribe, unsubscribe, getSubscribers, getNewsletters, getNewsletter, saveNewsletter, sendNewsletter, recoverSending };

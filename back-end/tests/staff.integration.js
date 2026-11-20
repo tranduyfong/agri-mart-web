@@ -972,3 +972,6 @@ require('./chat.cases')({ test, assert, api, User, ChatRoom, ChatMessage, makeCh
 
 require('./lotPricing.cases')({ test, assert, api, Product, Order, GoodsReceipt, User,
     getActors: () => ({ token, adminToken, customer, customerToken }), getBaseUrl: () => baseUrl });
+
+require('./returnsAndReports.cases')({ test, assert, api, Product, Order, GoodsReceipt, User, Subscriber,
+    getActors: () => ({ token, adminToken, customerToken, limitedToken }), getBaseUrl: () => baseUrl });

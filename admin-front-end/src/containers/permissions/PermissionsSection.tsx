@@ -1,6 +1,6 @@
 // Chọn một nhân viên và các nhóm quyền được cấp; gửi cả mốc updated_at để kiểm tra xung đột khi lưu.
 import { useCallback, useState } from 'react';
-import { Alert, App, Button, Empty, Form, Input, Select } from 'antd';
+import { Alert, App, Button, Empty, Form, Select } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import Panel from '../../components/Panel';
@@ -89,13 +89,12 @@ const PermissionEditor = ({
 };
 const PermissionsSection = () => {
   const [params, setParams] = useSearchParams();
-  const [keyword, setKeyword] = useState('');
   const load = useCallback(
     async () => ({
-      users: await accountService.getAccounts({ role: 'STAFF', keyword, pageSize: 100 }),
+      users: await accountService.getAccounts({ role: 'STAFF', pageSize: 100 }),
       lookups: await adminService.getLookups(),
     }),
-    [keyword],
+    [],
   );
   const list = useData(load);
   const selectedId = params.get('id') || list.data?.users.data[0]?.id;
@@ -110,13 +109,9 @@ const PermissionsSection = () => {
     <>
       <PageHeader title="Phân quyền nhân viên" description="Cấp quyền theo công việc của nhân viên." />
       <div className="mb-6 flex flex-wrap gap-3">
-        <Input.Search
-          className="w-full! sm:w-72!"
-          allowClear
-          placeholder="Tìm nhân viên theo tên hoặc email"
-          onSearch={setKeyword}
-        />
         <Select
+          showSearch
+          optionFilterProp="label"
           className="w-full sm:w-96"
           aria-label="Chọn nhân viên phân quyền"
           placeholder="Chọn nhân viên"

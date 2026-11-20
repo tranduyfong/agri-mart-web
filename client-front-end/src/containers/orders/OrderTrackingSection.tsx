@@ -48,7 +48,7 @@ const OrderTrackingSection = () => {
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        hasActiveOrders = data.data.some((order) => !['COMPLETED', 'CANCELLED'].includes(order.status));
+        hasActiveOrders = data.data.some((order) => !['COMPLETED', 'CANCELLED', 'RETURNED'].includes(order.status));
         setResult({ key: requestKey, response: data });
         setError(null);
       } catch (reason) {

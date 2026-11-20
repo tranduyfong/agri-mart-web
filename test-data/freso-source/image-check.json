@@ -1,0 +1,33 @@
+[
+  {
+    "product": "Cà rốt",
+    "status": 200,
+    "type": "image/jpeg"
+  },
+  {
+    "product": "Thùng 20kg Bắp bò hoa AMH 23609",
+    "status": 200,
+    "type": "image/jpeg"
+  },
+  {
+    "product": "Gạo Tẻ (Gạo Tám Thái)",
+    "status": 200,
+    "type": "image/jpeg"
+  },
+  {
+    "product": "Thịt nạc vai heo đầu giòn",
+    "status": 200,
+    "type": "image/jpeg"
+  },
+  {
+    "product": "Cá lăng",
+    "status": 200,
+    "type": "image/jpeg"
+  },
+  {
+    "product": "Nước rửa chén HECQUYN can 9,5kg",
+    "status": 200,
+    "type": "image/jpeg",
+    "encoded_url": "https://api24cdn.vtmoney.vn/freso/b2b-product/products/2025/10/10/4bd2a5f58e0211f08d4c0eb14c1e918e/94d77036-401d-41f1-a9fa-448b037b1532/N%C6%B0%E1%BB%9Bc%20t%E1%BA%A9y%20m%E1%BB%A1%20GOKU%20chai%20500ml_4.jpg"
+  }
+]

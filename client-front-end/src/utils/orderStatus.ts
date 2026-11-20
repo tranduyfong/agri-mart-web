@@ -7,6 +7,7 @@ export const ORDER_STATUSES: Record<CheckoutOrder['status'], { label: string; co
   SHIPPING: { label: 'Đang giao hàng', color: 'blue' },
   COMPLETED: { label: 'Đã giao hàng', color: 'green' },
   CANCELLED: { label: 'Đã hủy', color: 'red' },
+  RETURNED: { label: 'Đã hoàn đơn', color: 'purple' },
 };
 
 export const PAYMENT_STATUSES = {

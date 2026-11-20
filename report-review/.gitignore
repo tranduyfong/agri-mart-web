@@ -1,0 +1,10 @@
+.deps/
+__pycache__/
+original-figures/
+original-*.json
+original-*.txt
+original-*.xml
+diagram-contact.png
+word-contact.png
+page-audit.json
+~$*

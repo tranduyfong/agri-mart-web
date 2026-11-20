@@ -8,6 +8,7 @@ const productChangeController = require('../controllers/productChange.controller
 const supplierController = require('../controllers/supplier.controllers');
 router.use(verifyToken, verifyAdmin);
 router.get('/suppliers', supplierController.getSuppliers);
+router.get('/reports/suppliers', supplierController.getSupplierReport);
 router.get('/suppliers/:id', supplierController.getSupplier);
 router.get('/suppliers/:id/items', supplierController.getSupplierItems);
 router.post('/suppliers', supplierController.saveSupplier);

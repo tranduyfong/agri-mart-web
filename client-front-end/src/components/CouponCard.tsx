@@ -25,9 +25,9 @@ const CouponCard = ({ promotion }: { promotion: Promotion }) => {
       </p>
       <p className="mt-2 text-xs text-white/80">Hết hạn: {formatDate(promotion.valid_to)}</p>
       <div className="mt-auto pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-green-300 bg-white p-3">
-          <span className="min-w-0 select-all break-all font-bold text-primary-dark">{promotion.code}</span>
-          <CopyCodeButton code={promotion.code} />
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 select-all break-all font-bold">{promotion.code}</span>
+          <CopyCodeButton code={promotion.code} onImage />
         </div>
         <Link to={ROUTES.SHOP} className="mt-3 inline-block text-sm font-semibold text-white hover:text-white/80">Mua sắm ngay →</Link>
       </div>

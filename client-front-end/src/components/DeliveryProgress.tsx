@@ -13,6 +13,7 @@ const STAGES = [
 
 const DeliveryProgress = ({ status }: { status: CheckoutOrder['status'] }) => {
   if (status === 'CANCELLED') return <Tag color="red">{ORDER_STATUSES.CANCELLED.label}</Tag>;
+  if (status === 'RETURNED') return <Tag color="purple">Đã hoàn đơn</Tag>;
   return (
     <Steps
       aria-label={`Tiến độ: ${ORDER_STATUSES[status].label}`}

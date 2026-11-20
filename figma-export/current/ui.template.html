@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<style>
+body{margin:0;padding:22px;background:#f6f8f4;color:#253124;font:14px/1.6 system-ui,sans-serif}h1{margin:0 0 12px;font-size:21px}p{margin:10px 0}.panel{padding:14px;background:#fff;border:1px solid #e0e7dc;border-radius:12px}.note{font-size:12px;color:#687462}button{width:100%;padding:12px;border:0;border-radius:9px;background:#287a32;color:#fff;font:600 14px system-ui;cursor:pointer;margin-top:16px}button:disabled{opacity:.6;cursor:wait}#status{white-space:pre-wrap}#download{display:none;background:#edf7e9;color:#287a32}#summary{max-height:130px;overflow:auto;font-size:12px;white-space:pre-wrap}
+</style>
+<h1>Agri-Mart · Đồng bộ giao diện v2</h1>
+<div class="panel"><b>__PAIRS__ cặp màn hình</b><br>__COUNTS__<br>Hàng trên: máy tính 1440px<br>Hàng dưới: điện thoại 390px<br>Chữ, vector và ảnh nội dung chỉnh sửa được.</div>
+<p class="note">Mở đúng file Agri-Mart cũ với quyền chỉnh sửa. Plugin giữ ID frame hiện có, bổ sung các màn mới và lưu nội dung cũ vào section sao lưu ẩn. Không cần bật website hoặc backend.</p>
+<button id="run">Cập nhật __PAIRS__ cặp màn hình</button>
+<p id="status" role="status">Sẵn sàng. Thời gian chạy phụ thuộc số layer và tốc độ máy.</p>
+<pre id="summary"></pre><button id="download">Tải kết quả kiểm tra</button>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+const run=document.getElementById('run'),status=document.getElementById('status'),download=document.getElementById('download');let result;
+run.onclick=()=>{run.disabled=true;status.textContent='Đang kiểm tra và dựng các màn hình...';parent.postMessage({pluginMessage:{type:'sync',data:JSON.parse(document.getElementById('data').textContent)}},'*')};
+onmessage=({data})=>{const m=data.pluginMessage;if(!m)return;status.textContent=m.text;if(m.type==='error'){run.disabled=false;run.textContent='Thử cập nhật lại'}if(m.type==='done'){result=m.result;run.textContent='Đã cập nhật';download.style.display='block';document.getElementById('summary').textContent=JSON.stringify({pairs:result.pairs,backupSectionId:result.backupSectionId,reused:result.reused},null,2)}};
+download.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='agri-mart-figma-ket-qua.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+</script></html>

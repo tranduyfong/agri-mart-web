@@ -124,6 +124,10 @@ const updateOrderStatus = async (req, res) => {
         return staffErrorResponse(res, error);
     }
 };
+const confirmOrderRefund = async (req, res) => {
+    try { return successResponse(res, await staffOrderService.confirmRefund(req.user.userId, req.params.id, req.body || {})); }
+    catch (error) { return staffErrorResponse(res, error); }
+};
 // Lấy danh sách chương trình/mã giảm trong màn hình quản lý.
 const getPromotions = async (req, res) => {
     try {
@@ -196,6 +200,14 @@ const saveBanner = async (req, res) => {
     }
 };
 // Lấy danh sách cùng các thống kê phục vụ quản lý bản tin.
+const getSubscribers = async (req, res) => {
+    try {
+        const page = getPagination(req.query);
+        const keyword = typeof req.query.keyword === 'string' ? req.query.keyword.trim().slice(0, 120) : '';
+        const result = await newsletterService.getSubscribers(keyword, page);
+        return successResponse(res, result.items, buildPagination(page.pageNumber, page.pageSize, result.totalElements));
+    } catch (error) { return staffErrorResponse(res, error); }
+};
 const getNewsletters = async (req, res) => {
     try {
         const page = getPagination(req.query),
@@ -287,6 +299,7 @@ module.exports = {
     getOrderSummary,
     getOrder,
     updateOrderStatus,
+    confirmOrderRefund,
     getPromotions,
     getPromotion,
     savePromotion,
@@ -295,6 +308,7 @@ module.exports = {
     getBanner,
     saveBanner,
     getNewsletters,
+    getSubscribers,
     getNewsletter,
     saveNewsletter,
     sendNewsletter,

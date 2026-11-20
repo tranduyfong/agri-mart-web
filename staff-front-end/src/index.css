@@ -71,6 +71,12 @@ textarea {
   height: auto;
   border-radius: 10px;
 }
+.sidebar-scroll {
+  scrollbar-width: none;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

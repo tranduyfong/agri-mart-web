@@ -102,22 +102,25 @@ const getPreview = async (userId, cartItemIds, checkoutKey, couponCode = '', buy
 // Đơn mới có một phiếu duy nhất; lần mua cũ vẫn giữ đủ lịch sử xử lý.
 const buildCheckoutSummary = (orders) => {
     const first = orders[0];
-    const activeOrders = orders.filter((order) => order.status !== 'CANCELLED');
+    const activeOrders = orders.filter((order) => !['CANCELLED', 'RETURNED'].includes(order.status));
     const paymentOrders = first.payment_method === 'COD' && activeOrders.length ? activeOrders : orders;
     const stages = ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED'];
-    const status = activeOrders.length ? stages[Math.min(...activeOrders.map((order) => stages.indexOf(order.status)))] : 'CANCELLED';
+    const status = activeOrders.length ? stages[Math.min(...activeOrders.map((order) => stages.indexOf(order.status)))]
+        : orders.some((order) => order.status === 'RETURNED') ? 'RETURNED' : 'CANCELLED';
     return {
         checkout_code: first.checkout_code || first.code,
         order_codes: orders.map((order) => order.code),
         payment_method: first.payment_method,
-        payment_status: paymentOrders.every((order) => order.payment_status === 'PAID')
-            ? 'PAID'
-            : paymentOrders.every((order) => order.payment_status === 'REFUNDED')
-              ? 'REFUNDED'
-              : 'UNPAID',
+        payment_status: paymentOrders.every((order) => order.payment_status === 'REFUNDED') ? 'REFUNDED'
+            : paymentOrders.every((order) => ['PAID', 'REFUNDED'].includes(order.payment_status)) ? 'PAID' : 'UNPAID',
         status,
         created_at: first.created_at,
         updated_at: new Date(Math.max(...orders.map((order) => new Date(order.updated_at || order.created_at).getTime()))),
+        return_info: first.return_info?.returned_at ? {
+            reason: first.return_info.reason, returned_at: first.return_info.returned_at,
+            refund_status: first.return_info.refund_status, refund_amount: first.return_info.refund_amount,
+            refunded_at: first.return_info.refunded_at
+        } : null,
         orders: orders.map((order) => ({
             code: order.code,
             status: order.status,
@@ -360,6 +363,7 @@ const createCheckout = async (userId, data) => {
                     total_amount: subtotal,
                     discount_amount: discountAmount + couponDiscount,
                     coupon_code: coupon?.code || null,
+                    coupon_scope: coupon?.promotion_scope || null,
                     coupon_name: coupon?.name || null,
                     coupon_discount_amount: couponDiscount,
                     shipping_fee: shippingFee,
@@ -423,7 +427,7 @@ const updatePayment = async (payment) => {
         if (payment.vnp_Amount !== amount) throw new Error('PAYMENT_AMOUNT_MISMATCH');
 
         const success = payment.vnp_ResponseCode === '00' && payment.vnp_TransactionStatus === '00';
-        if (orders.every((order) => order.payment_status === 'PAID')) return false;
+        if (orders.every((order) => ['PAID', 'REFUNDED'].includes(order.payment_status))) return false;
         if (orders.every((order) => order.status === 'CANCELLED')) {
             if (!success) return false;
             // Nếu ngân hàng báo thu tiền sau khi đơn đã hủy, giữ đơn hủy để cửa hàng kiểm tra/hoàn tiền.

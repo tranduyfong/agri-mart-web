@@ -2,19 +2,21 @@ const mongoose = require('mongoose');
 const Supplier = require('../models/supplier');
 const GoodsReceipt = require('../models/goodsReceipt');
 const { escapeRegex } = require('../utils/string.util');
+const { getReportRange } = require('../utils/report.util');
 
 // Chỉ tính phiếu nhập đã ghi nhận; phiếu STAFF đang chờ duyệt chưa phải khoản nhập hàng thực tế.
-const receiptTotals = (ids) => GoodsReceipt.aggregate([
-    { $match: { supplier_id: { $in: ids } } },
+const receiptTotals = (ids, range = null) => GoodsReceipt.aggregate([
+    { $match: { supplier_id: { $in: ids }, ...(range ? { created_at: { $gte: range.start, $lt: range.end } } : {}) } },
     { $group: { _id: '$supplier_id', receipt_count: { $sum: 1 }, total_amount: { $sum: '$total_amount' } } }
 ]);
 
-const getSuppliers = async (keyword, page) => {
+const getSuppliers = async (keyword, page, filters = {}) => {
+    const range = filters.from || filters.to || filters.period ? getReportRange(filters) : null;
     const query = keyword ? { $or: ['code', 'name', 'phone'].map((field) => ({ [field]: { $regex: escapeRegex(keyword), $options: 'i' } })) } : {};
     const [suppliers, totalElements] = await Promise.all([
         Supplier.find(query).sort({ name: 1, _id: 1 }).skip(page.offset).limit(page.pageSize).lean(), Supplier.countDocuments(query)
     ]);
-    const totals = await receiptTotals(suppliers.map((supplier) => supplier._id));
+    const totals = await receiptTotals(suppliers.map((supplier) => supplier._id), range);
     return { items: suppliers.map((supplier) => ({ ...supplier, id: String(supplier._id),
         receipt_count: totals.find((row) => row._id.equals(supplier._id))?.receipt_count || 0,
         total_amount: totals.find((row) => row._id.equals(supplier._id))?.total_amount || 0 })), totalElements };
@@ -72,4 +74,15 @@ const saveSupplier = async (id, data) => {
     }
 };
 
-module.exports = { getSuppliers, getSupplier, getSupplierItems, saveSupplier };
+const getSupplierReport = async (query) => {
+    const range = getReportRange(query);
+    const suppliers = await Supplier.find().select('name code').lean();
+    const totals = await receiptTotals(suppliers.map((item) => item._id), range);
+    return { from: range.from, to: range.to, items: suppliers.map((supplier) => {
+        const total = totals.find((item) => item._id.equals(supplier._id));
+        return { id: String(supplier._id), name: supplier.name, code: supplier.code,
+            amount: total?.total_amount || 0, receipt_count: total?.receipt_count || 0 };
+    }).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'vi')) };
+};
+
+module.exports = { getSuppliers, getSupplier, getSupplierItems, saveSupplier, getSupplierReport };

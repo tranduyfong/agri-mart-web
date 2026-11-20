@@ -37,7 +37,8 @@ export interface CheckoutOrder extends CheckoutSummary {
   order_codes: string[];
   payment_method: 'COD' | 'VNPAY' | 'MOMO';
   payment_status: 'UNPAID' | 'PAID' | 'REFUNDED';
-  status: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED' | 'RETURNED';
+  return_info?: { refund_status: 'PENDING' | 'COMPLETED'; refund_amount: number; reason: string; refunded_at: string | null } | null;
   created_at: string;
   updated_at: string;
   orders: {

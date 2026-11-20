@@ -6,7 +6,7 @@ const Product = require('../models/product');
 const Order = require('../models/order');
 const GoodsReceipt = require('../models/goodsReceipt');
 const { STAFF_PERMISSIONS } = require('../utils/permissions.util');
-const { getReportRange, completedAt, getOrderCost } = require('../utils/report.util');
+const { getReportRange, completedAt, getExpiredLots } = require('../utils/report.util');
 const { getToday, parseDate } = require('../utils/date.util');
 const { normalizeSearch } = require('../utils/string.util');
 
@@ -29,71 +29,15 @@ const getLookups = async (userId) => ({
 // Lấy các đơn hoàn tất trong kỳ theo ngày Việt Nam, cộng doanh thu/hoàn tiền và đối chiếu giá vốn.
 const getRevenue = async (query) => {
     const range = getReportRange(query);
-    const [orders, receipts] = await Promise.all([Order.find().lean(), GoodsReceipt.find().lean()]);
-    // Kỳ doanh thu dựa trên mốc hoàn tất và trạng thái đã thu/hoàn tiền, không chỉ ngày tạo đơn.
-    const completed = orders.filter(
-        (order) =>
-            order.status === 'COMPLETED' &&
-            ['PAID', 'REFUNDED'].includes(order.payment_status) &&
-            completedAt(order) >= range.start &&
-            completedAt(order) < range.end
-    );
-
-    const daily = [];
-    for (let date = parseDate(range.from); date <= parseDate(range.to); date = new Date(date.getTime() + 86400000))
-        daily.push({ date: date.toISOString().slice(0, 10), revenue: 0 });
-    let revenue = 0,
-        refund = 0,
-        knownCost = 0,
-        missingCost = 0,
-        legacyDates = 0;
-    const dayName = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
-    for (const order of completed) {
-        const cost = getOrderCost(order, receipts);
-        revenue += order.final_amount;
-        knownCost += cost.amount;
-        missingCost += cost.missing;
-        if (order.payment_status === 'REFUNDED') refund += order.final_amount;
-        if (!(order.status_history || []).some((entry) => entry.status === 'COMPLETED')) legacyDates++;
-        const day = daily.find((item) => item.date === dayName.format(completedAt(order)));
-        if (day) day.revenue += order.final_amount;
-    }
-    const paymentRows = ['COD', 'VNPAY', 'MOMO']
-        .map((method) => {
-            const paid = completed.filter((order) => order.payment_method === method && order.payment_status === 'PAID');
-            const pending = orders.filter(
-                (order) =>
-                    order.payment_method === method &&
-                    order.payment_status === 'UNPAID' &&
-                    order.status !== 'CANCELLED' &&
-                    order.created_at >= range.start &&
-                    order.created_at < range.end
-            );
-            return {
-                method,
-                paid_count: new Set(paid.map((order) => order.checkout_code || order.code)).size,
-                paid_amount: paid.reduce((sum, order) => sum + order.final_amount, 0),
-                pending_count: new Set(pending.map((order) => order.checkout_code || order.code)).size
-            };
-        })
-        .filter((row) => row.method !== 'MOMO' || row.paid_count || row.pending_count);
-    return {
-        from: range.from,
-        to: range.to,
-        stats: {
-            revenue,
-            refund_amount: refund,
-            order_count: completed.length,
-            // Có dòng thiếu giá vốn thì trả null để giao diện cảnh báo, không hiển thị một con số lợi nhuận tưởng là
-            // đầy đủ.
-            cost: missingCost ? null : knownCost,
-            known_cost: knownCost,
-            gross_profit: missingCost ? null : revenue - refund - knownCost
-        },
-        quality: { missing_cost_lines: missingCost, legacy_completion_dates: legacyDates },
-        daily,
-        payments: paymentRows
-    };
+    const [orders, receipts, products, promotions, subscribers, pendingChanges, customers, suppliers] = await Promise.all([
+        Order.find().lean(), GoodsReceipt.find().lean(), Product.find().lean(),
+        require('../models/promotion').find().select('code promotion_scope').lean(),
+        require('../models/subscriber').countDocuments({ is_active: true }),
+        require('../models/productChange').countDocuments({ status: 'PENDING' }),
+        User.countDocuments({ role: 'CUSTOMER' }), require('../models/supplier').countDocuments()
+    ]);
+    const report = require('../utils/revenueReport.util').buildRevenueReport({ orders, receipts, products, promotions, range });
+    return { ...report, overview: { products: products.length, customers, subscribers, suppliers, pending_changes: pendingChanges } };
 };
 
 // Đối chiếu nhập, bán và tồn theo từng SKU/đơn vị; tồn hiển thị là tồn hiện tại.
@@ -101,11 +45,13 @@ const getInventoryReport = async (query, pagination) => {
     const range = getReportRange(query);
     if (query.category_id && (!mongoose.isObjectIdOrHexString(query.category_id) || !(await Category.exists({ _id: query.category_id }))))
         throw new Error('INVALID_DATA');
-    const [products, receipts, orders] = await Promise.all([
+    if (query.sort && !['name', 'sold_desc', 'sold_asc'].includes(query.sort)) throw new Error('INVALID_DATA');
+    const [products, allReceipts, orders] = await Promise.all([
         Product.find(query.category_id ? { category_id: query.category_id } : {}).lean(),
-        GoodsReceipt.find({ created_at: { $gte: range.start, $lt: range.end } }).lean(),
-        Order.find({ status: { $in: ['PENDING', 'CONFIRMED', 'COMPLETED'] } }).lean()
+        GoodsReceipt.find().lean(),
+        Order.find({ status: { $in: ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'RETURNED'] } }).lean()
     ]);
+    const receipts = allReceipts.filter((item) => item.created_at >= range.start && item.created_at < range.end);
     const rows = new Map();
     const rowFor = (productId, sku, unit, name) => {
         const key = String(productId) + '|' + sku + '|' + unit;
@@ -118,6 +64,9 @@ const getInventoryReport = async (query, pagination) => {
                 unit,
                 imported_quantity: 0,
                 sold_quantity: 0,
+                retained_sales_quantity: 0,
+                returned_quantity: 0,
+                expired_quantity: 0,
                 reserved_quantity: 0,
                 stock_quantity: 0,
                 available_quantity: 0
@@ -165,17 +114,35 @@ const getInventoryReport = async (query, pagination) => {
                 item.unit || variant?.unit || 'chưa rõ',
                 item.name || product?.name || 'Sản phẩm không còn trong danh mục'
             );
-            if (order.status === 'COMPLETED') {
-                if (completedAt(order) >= range.start && completedAt(order) < range.end) row.sold_quantity += item.quantity;
+            if (['COMPLETED', 'RETURNED'].includes(order.status)) {
+                if (completedAt(order) >= range.start && completedAt(order) < range.end) {
+                    row.sold_quantity += item.quantity;
+                    if (order.status === 'COMPLETED') row.retained_sales_quantity += item.quantity;
+                }
+                if (order.status === 'RETURNED' && order.return_info?.returned_at >= range.start && order.return_info.returned_at < range.end)
+                    row.returned_quantity += item.quantity;
             } else row.reserved_quantity += item.quantity;
         }
+    const expired = getExpiredLots(products, allReceipts, range);
+    for (const lot of expired) rowFor(lot.product_id, lot.sku, lot.unit, lot.name).expired_quantity += lot.quantity;
     const keyword = normalizeSearch(query.keyword || '');
     const matched = [...rows.values()]
-        .filter((row) => !keyword || normalizeSearch(row.name + ' ' + row.sku).includes(keyword))
-        .sort((a, b) => a.name.localeCompare(b.name, 'vi') || a.sku.localeCompare(b.sku));
+        .filter((row) => (!keyword || normalizeSearch(row.name + ' ' + row.sku).includes(keyword)) && (!query.unit || row.unit === query.unit))
+        .sort((a, b) => (query.sort === 'sold_desc' ? b.retained_sales_quantity - a.retained_sales_quantity :
+            query.sort === 'sold_asc' ? a.retained_sales_quantity - b.retained_sales_quantity : 0) || a.name.localeCompare(b.name, 'vi') || a.sku.localeCompare(b.sku));
     for (const row of matched)
-        for (const key of ['imported_quantity', 'sold_quantity', 'reserved_quantity', 'stock_quantity', 'available_quantity'])
+        for (const key of ['imported_quantity', 'sold_quantity', 'retained_sales_quantity', 'returned_quantity', 'expired_quantity', 'reserved_quantity', 'stock_quantity', 'available_quantity'])
             row[key] = Math.round(row[key] * 1000) / 1000;
+    const units = [...new Set([...rows.values()].map((row) => row.unit))].sort();
+    const movements = [...new Set(matched.map((row) => row.unit))].map((unit) => {
+        const items = matched.filter((row) => row.unit === unit);
+        return { unit, imported_quantity: items.reduce((sum, row) => sum + row.imported_quantity, 0),
+            sold_quantity: items.reduce((sum, row) => sum + row.sold_quantity, 0),
+            returned_quantity: items.reduce((sum, row) => sum + row.returned_quantity, 0),
+            expired_quantity: items.reduce((sum, row) => sum + row.expired_quantity, 0) };
+    });
+    const bestSellers = matched.filter((row) => row.retained_sales_quantity > 0).sort((a, b) =>
+        (query.sort === 'sold_asc' ? a.retained_sales_quantity - b.retained_sales_quantity : b.retained_sales_quantity - a.retained_sales_quantity) || a.sku.localeCompare(b.sku));
     return {
         items: matched.slice(pagination.offset, pagination.offset + pagination.pageSize),
         totalElements: matched.length,
@@ -185,7 +152,11 @@ const getInventoryReport = async (query, pagination) => {
             as_of: new Date(),
             import_amount: Math.round(importAmount),
             receipt_count: receiptCount,
-            legacy_receipt_lines: missingMetadata
+            legacy_receipt_lines: missingMetadata,
+            units, movements,
+            best_sellers: units.flatMap((unit) => bestSellers.filter((row) => row.unit === unit).slice(0, 30)),
+            expired_lots: expired,
+            expired_loss: expired.reduce((sum, lot) => sum + (lot.amount || 0), 0)
         }
     };
 };

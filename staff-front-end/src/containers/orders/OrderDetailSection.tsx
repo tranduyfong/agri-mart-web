@@ -7,6 +7,7 @@ import Panel from '../../components/Panel';
 import StatusTag from '../../components/StatusTag';
 import LoadingCard from '../../components/LoadingCard';
 import OrderApprovalButton from '../../components/OrderApprovalButton';
+import OrderReturnPanel from './OrderReturnPanel';
 import useAuth from '../../hooks/useAuth';
 import useData from '../../hooks/useData';
 import orderService from '../../services/orderService';
@@ -79,7 +80,7 @@ const OrderDetailSection = () => {
         <LoadingCard error={error} onRetry={reload} />
       ) : (
         <div className="space-y-6">
-          {order.status === 'CANCELLED' ? (
+          {order.status === 'RETURNED' ? <Alert type="info" showIcon title="Đơn hàng đã được hoàn lại" /> : order.status === 'CANCELLED' ? (
             <Alert
               showIcon
               type="warning"
@@ -212,7 +213,7 @@ const OrderDetailSection = () => {
                 </Button>
               )}
             </div>
-            {order.payment_method !== 'COD' && order.payment_status !== 'PAID' && order.status !== 'CANCELLED' && (
+            {order.payment_method !== 'COD' && order.payment_status !== 'PAID' && ['PENDING', 'CONFIRMED'].includes(order.status) && (
               <Alert
                 className="mt-5"
                 type="info"
@@ -225,6 +226,7 @@ const OrderDetailSection = () => {
               />
             )}
           </Panel>
+          <OrderReturnPanel order={order} onSaved={reload} />
           {!!order.status_history.length && (
             <Panel title="Lịch sử xử lý">
               <Timeline

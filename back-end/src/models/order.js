@@ -12,7 +12,7 @@ const orderSchema = new Schema({
         _id: false,
         status: {
             type: String,
-            enum: ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED']
+            enum: ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED', 'RETURNED']
         },
 
         changed_by: {
@@ -80,6 +80,21 @@ const orderSchema = new Schema({
         default: ''
     },
 
+    // Hoàn toàn bộ đơn đã giao. Ghi nhận trả hàng và xác nhận hoàn tiền là hai bước riêng.
+    return_info: {
+        reason: { type: String, default: '' },
+        returned_at: { type: Date, default: null },
+        returned_by: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+        restocked: { type: Boolean, default: false },
+        recovered_cost: { type: Number, default: null },
+        refund_amount: { type: Number, default: 0 },
+        refund_status: { type: String, enum: ['PENDING', 'COMPLETED'], default: 'PENDING' },
+        refunded_at: { type: Date, default: null },
+        refunded_by: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+        refund_method: { type: String, enum: ['CASH', 'BANK_TRANSFER', null], default: null },
+        refund_reference: { type: String, default: '' }
+    },
+
     user_id: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -104,6 +119,7 @@ const orderSchema = new Schema({
         type: String,
         default: null
     },
+    coupon_scope: { type: String, enum: ['PRODUCT', 'SHIPPING', null], default: null },
 
     coupon_name: {
         type: String,
@@ -119,7 +135,7 @@ const orderSchema = new Schema({
 
     status: {
         type: String,
-        enum: ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED'],
+        enum: ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED', 'RETURNED'],
         default: 'PENDING'
     },
 

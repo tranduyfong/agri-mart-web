@@ -29,5 +29,6 @@ export const ORDER_STATUS_OPTIONS = [
   { value: 'CONFIRMED', label: 'Đang chuẩn bị' },
   { value: 'SHIPPING', label: 'Đang giao' },
   { value: 'COMPLETED', label: 'Hoàn tất' },
+  { value: 'RETURNED', label: 'Đã hoàn đơn' },
   { value: 'CANCELLED', label: 'Đã hủy' },
 ];

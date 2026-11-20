@@ -1,0 +1,11 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><style>
+body{font:14px/1.6 system-ui,sans-serif;color:#24312a;background:#f1f4f0;margin:24px}h2{font-size:21px;margin:0 0 16px}p{margin:10px 0}section{border:1px solid #c3cdc5;padding:16px;background:white}input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c3cdc5;background:white;margin:8px 0}button{width:100%;padding:13px;background:#194e3b;color:white;font-weight:600;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}#status{font-size:12px;white-space:pre-wrap}#download{display:none;background:white;color:#194e3b;border:1px solid #194e3b}
+</style><h2>Agri-Mart · Phác thảo đơn giản</h2><section><b>59 cặp màn · 3 nhóm vai trò</b><br>Máy tính 1440px ở trên · Điện thoại 390px ở dưới.<br>Chỉ chữ, khối và ảnh đại diện dạng phác thảo.</section>
+<p>Tạo page mới. Không chỉnh sửa hoặc ghi đè các page / frame cũ. Không cần bật website.</p>
+<label for="page">Tên page mới</label><input id="page"><button id="create">Tạo bộ phác thảo mới</button><button id="download">Tải kết quả kiểm tra</button><p id="status"></p>
+<script>
+const data=/*DATA*/;document.getElementById('page').value=data.pageName;let result;
+document.getElementById('create').onclick=()=>{document.getElementById('create').disabled=true;document.getElementById('status').textContent='Kiểm tra font và dữ liệu…';parent.postMessage({pluginMessage:{type:'create',data,pageName:document.getElementById('page').value}},'*');};
+onmessage=event=>{const m=event.data.pluginMessage;if(!m)return;const status=document.getElementById('status');if(m.type==='progress')status.textContent='Đang tạo '+m.completed+'/'+m.total+' · '+m.key+' · '+m.device;if(m.type==='error'){status.textContent=m.message;document.getElementById('create').disabled=false;}if(m.type==='done'){result=m.result;status.textContent='Đã tạo 59 cặp trên page mới. Thiết kế cũ được giữ nguyên.';document.getElementById('download').style.display='block';}};
+document.getElementById('download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='agri-mart-wireframe-result.json';a.click();URL.revokeObjectURL(url);};
+</script></html>

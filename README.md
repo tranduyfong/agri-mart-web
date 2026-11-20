@@ -34,6 +34,8 @@ Khách hàng dùng http://localhost:5173, nhân viên dùng http://localhost:517
 
 Nếu dùng database từ bản còn cơ sở, xem [chuyển dữ liệu một lần](back-end/SINGLE-STORE.md).
 
+Các chức năng hoàn đơn, xác nhận hoàn tiền và cách tính báo cáo được mô tả ở [Hoàn đơn và báo cáo](back-end/REPORTS-AND-RETURNS.md).
+
 ## Mã ưu đãi và nhập hàng
 
 Trang chủ hiển thị khuyến mãi tự động thành từng hàng ảnh lớn; mã giảm giá và mã giao hàng nằm ở hàng thẻ có nền ảnh riêng, có nút sao chép. Khi chưa có ảnh, thẻ dùng nền chuyển sắc xanh.

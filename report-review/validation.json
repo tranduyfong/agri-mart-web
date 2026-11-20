@@ -1,0 +1,16 @@
+{
+  "docx": "Bo-sung-bao-cao-Agri-Mart-Tran-Duy-Phong-12-11-2026.docx",
+  "pages": 69,
+  "use_cases": 19,
+  "figures": 34,
+  "diagram_pages_editable": 34,
+  "unit_tests": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0
+  },
+  "package_files": 40,
+  "package_bytes": 10275644,
+  "checks": "DOCX package/XML; image sizes; PDF page/image bounds; source diagram pages; no external links/secrets; ZIP integrity",
+  "docx_sha256": "0eb5704d2c54eedbf1812d2ff500b4ff111fed3dc756cdb834c3f68245ddbcbf"
+}

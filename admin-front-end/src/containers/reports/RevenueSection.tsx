@@ -1,167 +1,112 @@
-// Dùng cho tổng quan/báo cáo doanh thu: lọc kỳ, xem doanh thu/giá vốn/lợi nhuận và xuất CSV.
 import { useCallback, useState } from 'react';
-import { Button, Dropdown, Table } from 'antd';
+import { Alert, Button, Dropdown, Table } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
-import dayjs from 'dayjs';
 import useData from '../../hooks/useData';
 import reportService from '../../services/reportService';
 import PageHeader from '../../components/PageHeader';
-import MetricCard from '../../components/MetricCard';
+import { ReportHighlights, ReportBreakdown } from '../../components/ReportSummary';
 import LoadingCard from '../../components/LoadingCard';
 import Panel from '../../components/Panel';
 import ReportFilters from '../../components/ReportFilters';
 import ReportQuality from '../../components/ReportQuality';
 import RevenueChart from '../../components/RevenueChart';
+import ColumnChart from '../../components/ColumnChart';
 import { formatPrice } from '../../utils/format';
 import { downloadCsv } from '../../utils/exportCsv';
-// Định dạng tiền, giữ ký hiệu thiếu dữ liệu khi backend chưa tính được giá vốn/lợi nhuận.
-const money = (value: number | null) => (value === null ? 'Chưa đủ dữ liệu' : formatPrice(value));
+import { getReportPeriod } from '../../utils/reportRange';
+import { groupReportDays } from '../../utils/reportChart';
+
+const money = (value: number | null) => value === null ? 'Chưa đủ dữ liệu' : formatPrice(value);
 const RevenueSection = ({ overview = false }: { overview?: boolean }) => {
   const [params] = useSearchParams();
-  const [range, setRange] = useState({
-    from:
-      params.get('from') ||
-      dayjs()
-        .startOf(overview ? 'day' : 'month')
-        .subtract(overview ? 6 : 0, 'day')
-        .format('YYYY-MM-DD'),
-    to: params.get('to') || dayjs().format('YYYY-MM-DD'),
-  });
+  const [range, setRange] = useState(() => ({
+    from: params.get('from') || getReportPeriod().from,
+    to: params.get('to') || getReportPeriod().to,
+  }));
   const load = useCallback(() => reportService.getRevenue(range), [range]);
   const { data, error, reload } = useData(load);
-  // Chọn xuất dữ liệu tổng hợp hoặc theo ngày từ báo cáo đã tải.
+  const stats = data?.stats;
+  const metrics = stats ? [
+    { label: 'Doanh thu ròng trong kỳ', value: stats.net_revenue, hint: 'Đơn hoàn tất trừ giá trị hoàn đơn phát sinh trong kỳ', money: true },
+    { label: 'Đơn hoàn tất', value: stats.order_count, hint: 'Đã giao và ghi nhận thanh toán', money: false },
+    { label: 'Tổng tiền nhập hàng', value: stats.import_amount, hint: stats.receipt_count + ' phiếu nhập đã ghi nhận', money: true },
+    { label: 'Lợi nhuận theo số liệu ghi nhận', value: stats.net_profit, hint: 'Đã trừ giá vốn, hoàn đơn và tồn hết hạn', money: true },
+    ...(overview ? [
+      { label: 'Đơn đặt trong kỳ', value: stats.created_order_count, hint: 'Bao gồm các trạng thái', money: false },
+      { label: 'Đơn chờ xác nhận', value: stats.pending_order_count, hint: 'Cần xử lý hiện tại', money: false },
+      { label: 'Sản phẩm', value: data!.overview.products, hint: 'Toàn bộ danh mục cửa hàng', money: false },
+      { label: 'Khách hàng', value: data!.overview.customers, hint: 'Tài khoản khách hàng', money: false },
+      { label: 'Yêu cầu sản phẩm chờ duyệt', value: data!.overview.pending_changes, hint: 'Thêm, sửa và nhập hàng', money: false },
+      { label: 'Email đăng ký', value: data!.overview.subscribers, hint: 'Đang nhận bản tin', money: false },
+      { label: 'Nhà cung cấp', value: data!.overview.suppliers, hint: 'Đang lưu trong hệ thống', money: false },
+      { label: 'Đơn hoàn trong kỳ', value: stats.return_count, hint: 'Theo thời điểm nhận hoàn', money: false },
+    ] : [
+      { label: 'Tiền mặt', value: stats.cash_amount, hint: 'Tiền của đơn COD hoàn tất trong kỳ', money: true },
+      { label: 'Thanh toán điện tử', value: stats.transfer_amount, hint: 'Tiền của đơn VNPay/điện tử hoàn tất', money: true },
+      { label: 'Giảm giá tự động', value: stats.product_discount_amount, hint: 'Khuyến mãi sản phẩm, tách mã voucher', money: true },
+      { label: 'Voucher giảm giá sản phẩm', value: stats.voucher_discount_amount, hint: 'Mã áp dụng vào tiền hàng', money: true },
+      { label: 'Voucher giảm phí giao', value: stats.shipping_voucher_amount, hint: 'Mã áp dụng vào phí giao hàng', money: true },
+      { label: 'Tổng tiền voucher đã dùng', value: stats.voucher_amount, hint: stats.voucher_count + ' đơn đã dùng mã', money: true },
+      { label: 'Phí giao thu của khách', value: stats.shipping_fee, hint: 'Sau mã giảm phí giao, trước hoàn đơn', money: true },
+      { label: 'Giá vốn xuất bán ròng', value: stats.cost, hint: 'Trừ giá vốn hàng hoàn đã nhập lại', money: true },
+      { label: 'Giá trị tồn hết hạn', value: data!.quality.missing_expiry_cost_lots ? null : stats.expired_loss, hint: 'Phần tồn còn lại của lô hết hạn trong kỳ', money: true },
+      { label: 'Giá trị nhận hoàn đơn', value: stats.return_amount, hint: 'Ghi nhận theo ngày nhận hoàn', money: true },
+      { label: 'Đã hoàn tiền', value: stats.refund_amount, hint: 'Theo ngày thực xác nhận hoàn tiền', money: true },
+      { label: 'Còn chờ hoàn tiền', value: stats.pending_refund_amount, hint: 'Các đơn nhận hoàn trong kỳ chưa trả tiền', money: true },
+    ]),
+  ] : [];
+  // Nhóm số liệu thay cho hàng loạt ô riêng, vẫn giữ đầy đủ các khoản trong báo cáo/xuất CSV.
+  const summaryMetric = (index: number) => {
+    const item = metrics[index];
+    return { label: item.label, hint: item.hint,
+      value: item.money ? money(item.value) : (item.value || 0).toLocaleString('vi-VN') };
+  };
+  const groups = overview ? [
+    { title: 'Đơn hàng và công việc cần xử lý', indexes: [4, 5, 8, 11] },
+    { title: 'Sản phẩm và khách hàng', indexes: [6, 7, 9, 10] },
+  ] : [
+    { title: 'Thanh toán và giao hàng', indexes: [4, 5, 10] },
+    { title: 'Khuyến mãi và voucher', indexes: [6, 7, 8, 9] },
+    { title: 'Giá vốn và hàng hết hạn', indexes: [11, 12] },
+    { title: 'Hoàn đơn và hoàn tiền', indexes: [13, 14, 15] },
+  ];
   const exportReport = (type: string) => {
     if (!data) return;
-    if (type === 'daily')
-      downloadCsv(
-        'doanh-thu-theo-ngay-' + data.from,
-        data.daily.map((row) => ({ Ngày: row.date, 'Doanh thu hoàn tất (đ)': row.revenue })),
-      );
-    else
-      downloadCsv(
-        'doanh-thu-tong-hop-' + data.from,
-        [data.stats].map((row) => ({
-          'Từ ngày': data.from,
-          'Đến ngày': data.to,
-          'Đơn hoàn tất': row.order_count,
-          'Doanh thu (đ)': row.revenue,
-          'Hoàn tiền (đ)': row.refund_amount,
-          'Giá vốn (đ)': row.cost,
-          'Lợi nhuận gộp (đ)': row.gross_profit,
-          'Dòng thiếu giá vốn': data.quality.missing_cost_lines,
-        })),
-      );
+    downloadCsv('bao-cao-' + type + '-' + data.from, type === 'daily'
+      ? data.daily.map((row) => ({ Ngày: row.date, 'Doanh thu': row.revenue, 'Tiền nhập': row.import_amount, 'Hoàn tiền': row.refund_amount, 'Đơn hoàn tất': row.order_count }))
+      : metrics.map((item) => ({ 'Chỉ số': item.label, 'Giá trị': item.value, 'Ghi chú': item.hint })));
   };
-  return (
-    <>
-      <PageHeader
-        title={overview ? 'Tổng quan hoạt động' : 'Báo cáo doanh thu'}
-        description={
-          overview
-            ? 'Theo dõi doanh thu và tình hình kinh doanh của cửa hàng.'
-            : 'Đối chiếu doanh thu, giá vốn và kết quả kinh doanh theo thời gian.'
-        }
-        actions={
-          !overview && (
-            <Dropdown
-              trigger={['click']}
-              menu={{
-                items: [
-                  { key: 'summary', label: 'CSV tổng hợp' },
-                  { key: 'daily', label: 'CSV theo ngày' },
-                ],
-                onClick: ({ key }) => exportReport(key),
-              }}
-            >
-              <Button disabled={!data}>Xuất báo cáo ↓</Button>
-            </Dropdown>
-          )
-        }
-      />
-      <ReportFilters {...range} onChange={(from, to) => setRange({ from, to })} />
-      {!data ? (
-        <LoadingCard error={error} onRetry={reload} />
-      ) : (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricCard
-              label="Doanh thu hoàn tất"
-              value={formatPrice(data.stats.revenue)}
-              hint="Gồm phí giao, trước khoản hoàn tiền"
-            />
-            {overview ? (
-              <MetricCard
-                label="Đơn hoàn tất"
-                value={data.stats.order_count.toLocaleString('vi-VN')}
-                hint="Chỉ tính đơn đã ghi nhận thanh toán"
-              />
-            ) : (
-              <MetricCard
-                label="Giá trị đơn hoàn tiền"
-                value={formatPrice(data.stats.refund_amount)}
-                hint="Trong nhóm đơn hoàn tất của kỳ"
-              />
-            )}
-            <MetricCard
-              label="Giá vốn hàng bán"
-              value={money(data.stats.cost)}
-              hint="Theo các lô đã xuất cho đơn hoàn tất"
-            />
-            <MetricCard
-              label="Lợi nhuận gộp"
-              value={money(data.stats.gross_profit)}
-              hint="Doanh thu − hoàn tiền − giá vốn; chưa trừ vận hành"
-            />
-          </div>
-          <ReportQuality quality={data.quality} />
-          <RevenueChart data={data.daily} />
-          <Panel title="Kết quả kinh doanh">
-            <Table
-              rowKey={() => 'store'}
-              dataSource={[data.stats]}
-              scroll={{ x: 850 }}
-              pagination={{ pageSize: 10, showSizeChanger: false }}
-              columns={[
-                { title: 'Đơn hoàn tất', dataIndex: 'order_count' },
-                { title: 'Doanh thu', dataIndex: 'revenue', render: formatPrice },
-                { title: 'Giá vốn', dataIndex: 'cost', render: money },
-                { title: 'Lợi nhuận gộp', dataIndex: 'gross_profit', render: money },
-                ...(overview
-                  ? [
-                      {
-                        title: 'Xem',
-                        render: () => (
-                          <Link to={'/reports/revenue?from=' + range.from + '&to=' + range.to}>Chi tiết →</Link>
-                        ),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </Panel>
-          {!overview && (
-            <Panel title="Đối chiếu thanh toán">
-              <Table
-                rowKey="method"
-                dataSource={data.payments}
-                pagination={false}
-                scroll={{ x: 650 }}
-                columns={[
-                  { title: 'Phương thức', dataIndex: 'method' },
-                  { title: 'Lần mua đã thanh toán và hoàn tất', dataIndex: 'paid_count' },
-                  { title: 'Số tiền', dataIndex: 'paid_amount', render: formatPrice },
-                  { title: 'Lần mua chưa thanh toán tạo trong kỳ', dataIndex: 'pending_count' },
-                ]}
-              />
-              <p className="mt-4 text-xs text-muted">
-                Mỗi lần mua được đếm một lần. Đơn đã hủy nhưng đã thu tiền cần đối soát riêng, chưa được coi là đã hoàn
-                tiền.
-              </p>
-            </Panel>
-          )}
-        </div>
-      )}
-    </>
-  );
+  return <>
+    <PageHeader title={overview ? 'Tổng quan hoạt động' : 'Báo cáo doanh thu'}
+      description={overview ? 'Theo dõi đơn hàng, nhập hàng và tình hình cửa hàng trong kỳ.' : 'Doanh thu, vốn nhập, voucher, giao hàng, hoàn đơn và hàng hết hạn.'}
+      actions={!overview && <Dropdown trigger={['click']} menu={{ items: [{ key: 'summary', label: 'CSV tổng hợp' }, { key: 'daily', label: 'CSV theo ngày' }], onClick: ({ key }) => exportReport(key) }}>
+        <Button disabled={!data}>Xuất báo cáo ↓</Button>
+      </Dropdown>} />
+    <ReportFilters {...range} onChange={(from, to) => setRange({ from, to })} />
+    {!data ? <LoadingCard error={error} onRetry={reload} /> : <div className="space-y-6">
+      <ReportHighlights primary={[summaryMetric(0), summaryMetric(3)]} secondary={[summaryMetric(1), summaryMetric(2)]} />
+      <ReportQuality quality={data.quality} />
+      <RevenueChart data={data.daily} />
+      {overview && <ColumnChart title="Đơn hoàn tất trong kỳ" data={groupReportDays(data.daily)}
+        series={[{ key: 'orders', label: 'Đơn hoàn tất', color: '#4088bc' }]} />}
+      <ReportBreakdown groups={groups.map((group) => ({ title: group.title, items: group.indexes.map(summaryMetric) }))} />
+      <Alert type="info" showIcon title="Cách tính lợi nhuận"
+        description="Doanh thu đã trừ voucher nên không trừ lại mã lần nữa. Lợi nhuận = doanh thu ròng − giá vốn xuất bán ròng − giá trị tồn hết hạn. Tổng tiền nhập là khoản riêng vì hàng chưa bán vẫn còn trong kho. Phí giao hàng chỉ thống kê tiền thu từ khách; chưa có chi phí vận chuyển/vận hành." />
+      <Panel title="Kết quả kinh doanh">
+        <Table rowKey={() => 'store'} dataSource={[data.stats]} scroll={{ x: 850 }} pagination={false} columns={[
+          { title: 'Đơn hoàn tất', dataIndex: 'order_count' }, { title: 'Doanh thu ròng', dataIndex: 'net_revenue', render: formatPrice },
+          { title: 'Giá vốn ròng', dataIndex: 'cost', render: money }, { title: 'Lợi nhuận ghi nhận', dataIndex: 'net_profit', render: money },
+          ...(overview ? [{ title: 'Xem', render: () => <Link to={'/reports/revenue?from=' + range.from + '&to=' + range.to}>Chi tiết →</Link> }] : []),
+        ]} />
+      </Panel>
+      {!overview && <Panel title="Đối chiếu thanh toán">
+        <Table rowKey="method" dataSource={data.payments} pagination={false} scroll={{ x: 650 }} columns={[
+          { title: 'Phương thức', dataIndex: 'method' }, { title: 'Lần mua hoàn tất', dataIndex: 'paid_count' },
+          { title: 'Số tiền trước hoàn', dataIndex: 'paid_amount', render: formatPrice },
+          { title: 'Chưa thanh toán tạo trong kỳ', dataIndex: 'pending_count' },
+        ]} />
+      </Panel>}
+    </div>}
+  </>;
 };
 export default RevenueSection;

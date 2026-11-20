@@ -24,8 +24,8 @@ const Sidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
               `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${isActive ? 'bg-[#ebf6e8] text-primary' : 'text-muted hover:bg-page-gray hover:text-primary'}`
             }
           >
-            <span className="text-xl">{item.icon}</span>
-            {item.label}
+            <span className="shrink-0 text-xl">{item.icon}</span>
+            <span className="min-w-0 flex-1">{item.label}</span>
             {item.path === '/orders' && (
               <Badge className="ml-auto" count={pendingCount} title={`${pendingCount} đơn chờ duyệt`} />
             )}

@@ -1,0 +1,43 @@
+{
+  "task": "wireframes-2026-11-12",
+  "fileKey": "AVHxdgKfgepM7o7kBjah5d",
+  "sessionId": "63142d22-a168-4dcb-a00b-baafb8feed14",
+  "status": "prepared_offline_plugin_not_applied",
+  "reason": "Figma MCP Starter call limit",
+  "libraryDiscovery": "blocked_by_mcp_limit_not_assumed_empty",
+  "pageName": "Agri-Mart / Phác thảo đơn giản / 12-11-2026",
+  "pairs": 59,
+  "screens": 118,
+  "roles": {
+    "ADMIN": 14,
+    "STAFF": 25,
+    "CUSTOMER": 20
+  },
+  "colors": {
+    "ink": "#24312a",
+    "muted": "#748078",
+    "primary": "#194e3b",
+    "top": "#202923",
+    "page": "#f1f4f0",
+    "surface": "#ffffff",
+    "sidebar": "#e7ece7",
+    "line": "#c3cdc5",
+    "placeholder": "#dce3dd",
+    "soft": "#e4eee7",
+    "bar": "#a8b9ac"
+  },
+  "font": "Be Vietnam Pro",
+  "previewTextOverflow": 0,
+  "mockTests": 7,
+  "nativeRenderVerified": false,
+  "existingDesignsMutatedByAgent": false,
+  "assets": {
+    "newLocalTokens": true,
+    "newReusableControls": true,
+    "rasterUiLayers": 0
+  },
+  "appliedNodeIds": [],
+  "pendingValidation": [
+    "Run plugin in Figma; inspect new page at normal scale; download result JSON."
+  ]
+}

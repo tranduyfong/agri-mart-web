@@ -9,6 +9,14 @@ interface NewsletterList extends PaginatedResponse<Newsletter> {
 // Gọi API lấy danh sách/thống kê bản tin; component chỉ nhận dữ liệu đã tách khỏi lớp Axios.
 const getNewsletters = async (query: object) =>
   (await apiClient.get<NewsletterList>('/staff/newsletters', { params: query })).data;
+export interface Subscriber {
+  id: string;
+  full_name: string | null;
+  email: string;
+  created_at: string;
+}
+const getSubscribers = async (query: object) =>
+  (await apiClient.get<PaginatedResponse<Subscriber>>('/staff/subscribers', { params: query })).data;
 // Gọi API lấy nội dung và tiến độ bản tin; component chỉ nhận dữ liệu đã tách khỏi lớp Axios.
 const getNewsletter = async (id: string) =>
   (await apiClient.get<ApiResponse<NewsletterDetail>>('/staff/newsletters/' + id)).data.data;
@@ -23,4 +31,4 @@ const saveNewsletter = async (id: string | undefined, data: object) =>
   ).data.data;
 // Gọi API để bắt đầu gửi bản tin đã lưu; backend vẫn là nơi kiểm tra quyền và dữ liệu.
 const sendNewsletter = async (id: string) => (await apiClient.post('/staff/newsletters/' + id + '/send', {})).data;
-export default { getNewsletters, getNewsletter, saveNewsletter, sendNewsletter };
+export default { getNewsletters, getNewsletter, saveNewsletter, sendNewsletter, getSubscribers };
