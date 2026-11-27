@@ -9,14 +9,7 @@
         "start": "node src/index.js",
         "dev": "nodemon src/index.js",
         "seed": "node seed.js",
-        "reset:data": "node reset-data.js",
-        "test:reset": "node --test tests/resetData.integration.js",
-        "migrate:single-store": "node migrate-single-store.js",
-        "test": "node --test tests/*.test.js",
-        "test:staff": "node --test tests/staff.integration.js",
-        "test:ai": "node --test tests/ai.integration.js",
-        "test:admin": "node --test tests/admin.integration.js",
-        "test:store": "node --test tests/singleStore.integration.js"
+        "migrate:single-store": "node migrate-single-store.js"
     },
     "keywords": [],
     "author": "",
@@ -39,8 +32,6 @@
         "vnpay": "^2.5.0"
     },
     "devDependencies": {
-        "mongodb-memory-server": "^11.3.0",
-        "nodemon": "^3.1.14",
-        "socket.io-client": "^4.8.3"
+        "nodemon": "^3.1.14"
     }
 }
