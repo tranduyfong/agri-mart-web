@@ -975,3 +975,6 @@ require('./lotPricing.cases')({ test, assert, api, Product, Order, GoodsReceipt,
 
 require('./returnsAndReports.cases')({ test, assert, api, Product, Order, GoodsReceipt, User, Subscriber,
     getActors: () => ({ token, adminToken, customerToken, limitedToken }), getBaseUrl: () => baseUrl });
+
+require('./publishOnApproval.cases')({ test, assert, api, Product, ProductChange, GoodsReceipt,
+    getActors: () => ({ token, adminToken }) });

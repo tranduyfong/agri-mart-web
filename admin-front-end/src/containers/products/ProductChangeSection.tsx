@@ -1,6 +1,6 @@
 // Danh sách và chi tiết đề nghị thêm/sửa/nhập sản phẩm; vai trò quyết định được xem hay duyệt.
 import { useCallback, useState } from 'react';
-import { Alert, App, Button, Drawer, Input, Select, Table, Tag } from 'antd';
+import { Alert, App, Button, Checkbox, Drawer, Input, Select, Table, Tag } from 'antd';
 import PageHeader from '../../components/PageHeader';
 import Panel from '../../components/Panel';
 import LoadingCard from '../../components/LoadingCard';
@@ -15,6 +15,7 @@ const Detail = ({ id, canReview, onDone }: { id: string; canReview: boolean; onD
   const load = useCallback(() => service.getChange(id), [id]);
   const { data, error, loading, reload } = useData(load, 10000);
   const [note, setNote] = useState('');
+  const [publishProducts, setPublishProducts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const { message } = App.useApp();
@@ -28,8 +29,13 @@ const Detail = ({ id, canReview, onDone }: { id: string; canReview: boolean; onD
     setBusy(true);
     setReviewError('');
     try {
-      await service.review(id, status, note);
-      message.success(status === 'APPROVED' ? 'Đã duyệt và áp dụng thay đổi' : 'Đã từ chối yêu cầu');
+      const result = await service.review(id, status, note,
+        status === 'APPROVED' && data?.type === 'IMPORT' && publishProducts);
+      if (result.result?.publish_products) {
+        message.success(`Đã duyệt phiếu và chuyển ${result.result.published_products || 0} sản phẩm sang đang bán.`);
+        if (result.result.unpublished_products?.length)
+          message.warning(`${result.result.unpublished_products.length} sản phẩm chưa đủ ảnh/quy cách, vẫn giữ bản nháp. Xem lại chi tiết phiếu.`);
+      } else message.success(status === 'APPROVED' ? 'Đã duyệt và áp dụng thay đổi' : 'Đã từ chối yêu cầu');
       onDone();
     } catch (reason) {
       setReviewError(getErrorMessage(reason));
@@ -50,6 +56,18 @@ const Detail = ({ id, canReview, onDone }: { id: string; canReview: boolean; onD
             showIcon
             title="Duyệt sẽ áp dụng thay đổi vào sản phẩm và kho. Từ chối giữ nguyên dữ liệu hiện tại."
           />
+          {data.type === 'IMPORT' && (
+            <div className="mb-5 rounded-lg border border-line p-4">
+              <Checkbox checked={publishProducts} disabled={busy}
+                onChange={(event) => setPublishProducts(event.target.checked)}>
+                <span className="font-medium">Hiển thị đang bán</span>
+              </Checkbox>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Chuyển các sản phẩm mới và bản nháp trong phiếu sang đang bán nếu đã có ảnh và quy cách.
+                Sản phẩm thiếu thông tin vẫn giữ bản nháp; sản phẩm đã ngừng bán giữ nguyên trạng thái.
+              </p>
+            </div>
+          )}
           <label className="mb-2 block text-sm font-medium" htmlFor="review-note">
             Ghi chú / lý do từ chối
           </label>

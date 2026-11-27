@@ -1,7 +1,7 @@
-// Bong bóng chat cố định góc phải; mở/thu nhỏ khung và hiển thị số tin chưa đọc trên mọi trang khách.
+// Bong bóng chat cố định góc phải; phóng to/thu gọn cửa sổ và hiển thị số tin chưa đọc trên mọi trang khách.
 import { useState } from 'react';
-import { Alert, Avatar, Badge, Button, Spin } from 'antd';
-import { CloseOutlined, CommentOutlined, CustomerServiceOutlined, MinusOutlined } from '@ant-design/icons';
+import { Alert, Avatar, Badge, Button, Spin, Tooltip } from 'antd';
+import { CloseOutlined, CommentOutlined, CustomerServiceOutlined, FullscreenExitOutlined, FullscreenOutlined, MinusOutlined } from '@ant-design/icons';
 import { useAppSelector } from '../../hooks/useRedux';
 import useCustomerChat from '../../hooks/useCustomerChat';
 import ChatMessages from '../../components/chat/ChatMessages';
@@ -9,18 +9,29 @@ import ChatComposer from '../../components/chat/ChatComposer';
 
 const ChatWindow = ({ token }: { token: string | null }) => {
   const [open, setOpen] = useState(false), [atBottom, setAtBottom] = useState(true), [loadingOlder, setLoadingOlder] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const chat = useCustomerChat(token, open, atBottom);
+  // Chỉ đổi kích thước khung, giữ nguyên lịch sử, bản nháp và ảnh đang chọn.
   return <div className="fixed bottom-5 right-4 z-[1050] sm:bottom-6 sm:right-6">
     <section role="dialog" aria-label="Trò chuyện với Agri-Mart" aria-hidden={!open}
       style={{ display: open ? 'flex' : 'none' }}
-      className="absolute bottom-20 right-0 h-[580px] max-h-[calc(100dvh-125px)] w-[380px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl">
+      className={'flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl ' + (expanded
+        ? 'fixed inset-x-3 top-3 bottom-24 sm:inset-x-6 sm:top-6 sm:mx-auto sm:max-w-[1100px]'
+        : 'absolute bottom-20 right-0 h-[580px] max-h-[calc(100dvh-125px)] w-[380px] max-w-[calc(100vw-32px)]')}>
       <div className="flex shrink-0 items-center gap-3 border-b border-gray-100 bg-white px-4 py-3">
         <Avatar size={42} icon={<CustomerServiceOutlined />} style={{ backgroundColor: '#12b80a' }} />
         <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-gray-900">Agri-Mart hỗ trợ</p>
           <p className="mt-0.5 text-[11px] text-gray-400">{!token ? 'Luôn sẵn sàng lắng nghe bạn' : !chat.connected ? 'Đang kết nối lại...'
             : chat.room?.status === 'STAFF_ACTIVE' ? 'Nhân viên đang hỗ trợ bạn' : chat.room?.waiting_for_staff ? 'Đang chờ nhân viên'
               : chat.room?.ai_enabled ? 'Trợ lý mua sắm AI' : 'Kết nối trực tiếp'}</p></div>
-        <Button type="text" size="small" icon={<MinusOutlined />} aria-label="Thu nhỏ trò chuyện" onClick={() => setOpen(false)} />
+        <Tooltip title={expanded ? 'Thu gọn cửa sổ' : 'Phóng to cửa sổ'}>
+          <Button type="text" size="small" icon={expanded ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+            aria-label={expanded ? 'Thu gọn cửa sổ trò chuyện' : 'Phóng to cửa sổ trò chuyện'}
+            aria-pressed={expanded} onClick={() => setExpanded((value) => !value)} />
+        </Tooltip>
+        <Tooltip title="Ẩn cửa sổ trò chuyện">
+          <Button type="text" size="small" icon={<MinusOutlined />} aria-label="Ẩn cửa sổ trò chuyện" onClick={() => setOpen(false)} />
+        </Tooltip>
         <Button type="text" size="small" icon={<CloseOutlined />} aria-label="Đóng trò chuyện" onClick={() => setOpen(false)} />
       </div>
       {!token ? <div className="flex flex-1 flex-col items-center justify-center gap-4 p-7 text-center">

@@ -11,6 +11,8 @@ const getChanges = async (query: object) =>
 const getChange = async (id: string) =>
   (await apiClient.get<ApiResponse<ProductChangeDetail>>(baseUrl + '/' + id)).data.data;
 // Gọi API để gửi quyết định duyệt/từ chối đề nghị; backend vẫn là nơi kiểm tra quyền và dữ liệu.
-const review = async (id: string, status: Exclude<ChangeStatus, 'PENDING'>, note: string) =>
-  (await apiClient.patch<ApiResponse<ProductChangeDetail>>(baseUrl + '/' + id + '/review', { status, note })).data.data;
+const review = async (id: string, status: Exclude<ChangeStatus, 'PENDING'>, note: string, publishProducts = false) =>
+  (await apiClient.patch<ApiResponse<ProductChangeDetail>>(baseUrl + '/' + id + '/review', {
+    status, note, publish_products: publishProducts,
+  })).data.data;
 export default { getChanges, getChange, review };

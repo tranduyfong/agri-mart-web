@@ -500,6 +500,7 @@ const importGoods = async (data, session = null) => {
         });
         let createdProducts = 0;
         let createdVariants = 0;
+        const importedProductIds = new Set();
 
         for (const item of items) {
             let product = await Product.findOne({ 'variants.sku': item.sku }).session(session);
@@ -557,6 +558,7 @@ const importGoods = async (data, session = null) => {
             if (imageUrl && !product.images.includes(imageUrl)) product.images.push(imageUrl);
             checkVariants(product);
             await product.save({ session });
+            importedProductIds.add(product.id);
             receipt.items.push({
                 product_id: product._id,
                 name: product.name,
@@ -571,6 +573,26 @@ const importGoods = async (data, session = null) => {
             receipt.total_amount += item.quantity * item.unit_cost;
         }
 
+        // Chờ đọc hết các dòng để một sản phẩm có nhiều SKU/ảnh được đăng bán một lần.
+        let publication = {};
+        if (data.publish_products === true) {
+            const ids = [...importedProductIds];
+            const published = await Product.updateMany(
+                { _id: { $in: ids }, status: 'DRAFT', 'images.0': { $exists: true }, 'variants.0': { $exists: true } },
+                { $set: { status: 'PUBLISHED' } },
+                { session, runValidators: true }
+            );
+            const unpublished = await Product.find({ _id: { $in: ids }, status: 'DRAFT' })
+                .select('code name').session(session).lean();
+            publication = {
+                publish_products: true,
+                published_products: published.modifiedCount,
+                unpublished_products: unpublished.map((product) => ({
+                    id: product._id.toString(), code: product.code, name: product.name
+                }))
+            };
+        }
+
         receipt.total_amount = Math.round(receipt.total_amount * 100) / 100;
         await receipt.save({ session });
 
@@ -579,7 +601,8 @@ const importGoods = async (data, session = null) => {
             total_rows: items.length,
             created_products: createdProducts,
             created_variants: createdVariants,
-            total_amount: receipt.total_amount
+            total_amount: receipt.total_amount,
+            ...publication
         };
     });
 };

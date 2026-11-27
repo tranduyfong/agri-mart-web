@@ -44,7 +44,13 @@ export interface ProductChangeDetail extends ProductChange {
   source_file?: string;
   supplier_name?: string;
   note?: string;
-  result?: { receipt_id?: string; productId?: string } | null;
+  result?: {
+    receipt_id?: string;
+    productId?: string;
+    publish_products?: boolean;
+    published_products?: number;
+    unpublished_products?: { id: string; code: string; name: string }[];
+  } | null;
 }
 export const CHANGE_TYPES = { CREATE: 'Thêm sản phẩm', UPDATE: 'Sửa sản phẩm', IMPORT: 'Nhập hàng' };
 export const CHANGE_STATUSES = { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Từ chối' };

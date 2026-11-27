@@ -96,6 +96,13 @@ const ProductChangeDetails = ({ change }: { change: ProductChangeDetail }) => (
         description={change.review_note || 'Yêu cầu đã được xử lý.'}
       />
     )}
+    {change.status === 'APPROVED' && change.result?.publish_products && (
+      <Alert showIcon type={change.result.unpublished_products?.length ? 'warning' : 'success'}
+        title={`Hiển thị đang bán: đã chuyển ${change.result.published_products || 0} sản phẩm từ bản nháp.`}
+        description={change.result.unpublished_products?.length
+          ? `Còn bản nháp do chưa đủ ảnh/quy cách: ${change.result.unpublished_products.map((product) => `${product.name} (${product.code})`).join(', ')}.`
+          : 'Các sản phẩm đủ điều kiện đã được đăng bán cùng lúc duyệt phiếu.'} />
+    )}
     {change.type === 'IMPORT' ? (
       <Panel title="Các dòng đề nghị nhập">
         <p className="mb-2 text-sm">

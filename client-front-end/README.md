@@ -4,6 +4,8 @@
 
 Bong bóng chat nằm ở góc dưới bên phải, giữ nguyên khi chuyển trang. Khách hàng đăng nhập có thể gửi chữ và tối đa 3 ảnh mỗi tin (JPG/PNG/WEBP/GIF, 5 MB/ảnh), bấm ảnh để xem lớn. Enter gửi tin, Shift + Enter xuống dòng.
 
+Nút **Phóng to cửa sổ** ở đầu khung mở rộng chat theo kích thước màn hình; bấm **Thu gọn cửa sổ** để trở lại khung nhỏ. Dấu trừ ẩn cửa sổ về bong bóng. Việc đổi kích thước giữ nguyên lịch sử, tin đang soạn và ảnh đã chọn; trên điện thoại khung mở rộng vẫn nằm trong màn hình.
+
 Socket nhận thông báo trực tiếp; số đỏ là số tin chưa đọc và vẫn được giữ sau khi tải lại trang. Chỉ đánh dấu đọc khi khung chat đang mở, tab đang được xem và lịch sử ở gần cuối. Lịch sử cũ có nút tải thêm. Khi mất kết nối, ứng dụng thử kết nối lại và kiểm tra tin mới mỗi 10 giây.
 
 Chạy backend cùng `npm run dev` trong project này. Địa chỉ API lấy từ `VITE_API_URL`; Socket dùng cùng địa chỉ máy chủ đó.

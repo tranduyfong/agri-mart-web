@@ -141,6 +141,7 @@ const reviewChange = async (adminId, id, data) => {
     if (
         !['APPROVED', 'REJECTED'].includes(data.status) ||
         typeof data.note !== 'string' ||
+        (data.publish_products !== undefined && typeof data.publish_products !== 'boolean') ||
         data.note.length > 1000 ||
         (data.status === 'REJECTED' && !data.note.trim())
     )
@@ -150,6 +151,8 @@ const reviewChange = async (adminId, id, data) => {
         const change = await ProductChange.findById(id).session(session);
         if (!change) throw new Error('RESOURCE_NOT_FOUND');
         if (change.status !== 'PENDING') throw new Error('PRODUCT_CHANGE_REVIEWED');
+        if (data.publish_products === true && (change.type !== 'IMPORT' || data.status !== 'APPROVED'))
+            throw new Error('INVALID_DATA');
         if (data.status === 'APPROVED') {
             const requester = await User.findById(change.requested_by).session(session);
             const permission = change.type === 'IMPORT' ? 'INVENTORY_MANAGE' : 'PRODUCT_MANAGE';
@@ -163,6 +166,8 @@ const reviewChange = async (adminId, id, data) => {
             const payload = {
                 ...change.data,
                 user_id: requester.id,
+                // Quyết định đăng bán chỉ lấy từ ADMIN đang duyệt, không lấy từ phiếu nhân viên gửi.
+                publish_products: data.publish_products === true,
                 can_import: requester.role === 'ADMIN' || requester.permissions.includes('INVENTORY_MANAGE')
             };
             if (change.type === 'UPDATE') {

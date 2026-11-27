@@ -17,6 +17,8 @@ Server chạy tại `http://localhost:8000`, API bắt đầu bằng `/api`. Phi
 
 ## Dữ liệu mẫu
 
+Để xóa dữ liệu cũ, sao lưu và tạo lại một quản trị viên trước khi nhập file Freso, xem [hướng dẫn làm sạch dữ liệu](RESET-DATA.md). Lệnh `npm run reset:data` mặc định chỉ xem trước; chỉ xóa khi có `--apply --database TEN_DATABASE`.
+
 Trong thư mục `back-end`, chạy:
 
 ```sh
@@ -142,11 +144,12 @@ Chạy `npm run test:staff` để kiểm tra trên MongoDB tạm và SMTP giả.
 
 **Một SKU, nhiều lô khác giá:** `Product.variants[].stocks[].list_price` lưu giá bán theo lô; giá của SKU là giá mặc định khi nhập thiếu giá hoặc đọc dữ liệu cũ. Dùng cùng SKU, khác `batch_code` cho cùng quy cách. `productStock.util.js` dùng FEFO để báo giá và phân bổ lượng theo từng lô còn hạn. Giỏ/đơn vẫn một dòng SKU, có `price_breakdown`, `line_subtotal` và `line_total`; coupon tính trên tổng các lô. Đơn lưu giá từng lô trong `stock_allocations` để lịch sử, giá vốn và hoàn kho không bị ảnh hưởng bởi việc sửa giá sau này. Dữ liệu cũ chưa có giá lô hoặc tổng dòng vẫn được đọc theo giá SKU/đơn cũ. Nhân viên sửa `lot_prices` qua API sửa sản phẩm vẫn phải được admin duyệt.
 
-- `GET /admin/product-changes`, `GET /admin/product-changes/:id`, `PATCH /admin/product-changes/:id/review` với `{ status: 'APPROVED' | 'REJECTED', note }`.
+- `GET /admin/product-changes`, `GET /admin/product-changes/:id`, `PATCH /admin/product-changes/:id/review` với `{ status: 'APPROVED' | 'REJECTED', note, publish_products?: boolean }`. Chỉ được gửi `publish_products: true` khi duyệt chấp nhận phiếu IMPORT.
 - `GET /staff/product-changes`, `GET /staff/product-changes/:id`: chỉ xem yêu cầu do chính tài khoản gửi.
 - Áp dụng cho cả `/staff/products`, `/staff/imports` và các API cũ `/product`, `/product/:id`, `/product/import`; không cho dùng đường dẫn cũ để bỏ qua xét duyệt.
 - Duyệt và áp dụng dữ liệu dùng cùng transaction; duyệt lặp/đồng thời không áp dụng hai lần. Nhập lỗi hủy toàn bộ phiếu và cập nhật tồn. Kiểm tra lại trạng thái/quyền người gửi, SKU, giá, ngày và thông tin hiện tại khi duyệt. Nội dung sản phẩm đã đổi trong lúc chờ cần từ chối để gửi lại; số lượng tồn đổi do đặt hàng không cản trở duyệt thông tin.
-- ADMIN trực tiếp thao tác bằng API sản phẩm/nhập kho vẫn lưu ngay. Phiếu nhập được duyệt tạo SKU mới ở DRAFT như trước; gửi thay đổi tiếp theo nếu muốn đăng bán. Một sản phẩm chỉ có một yêu cầu sửa đang chờ. Lịch sử yêu cầu giữ ảnh trước/sau để đối chiếu.
+- ADMIN trực tiếp thao tác bằng API sản phẩm/nhập kho vẫn lưu ngay. Khi duyệt phiếu nhập, ô **Hiển thị đang bán** mặc định không chọn: sản phẩm mới giữ DRAFT. Nếu chọn, các sản phẩm DRAFT trong phiếu đủ ảnh và quy cách chuyển sang PUBLISHED trong cùng transaction; sản phẩm ARCHIVED giữ nguyên. Kết quả lưu `published_products` và `unpublished_products` để admin/nhân viên biết số sản phẩm đăng bán và danh sách còn nháp. Phiếu đã duyệt trước đây không tự đổi trạng thái sản phẩm.
+- Một sản phẩm chỉ có một yêu cầu sửa đang chờ. Lịch sử yêu cầu giữ ảnh trước/sau để đối chiếu.
 
 Chỉ thêm một model `ProductChange` cho cả ba loại yêu cầu. Không cần chuyển dữ liệu cũ; khởi động lại backend để tạo collection/index mới.
 

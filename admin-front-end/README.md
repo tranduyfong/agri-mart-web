@@ -40,6 +40,8 @@ Cấu trúc `src`: `app`, `pages`, `containers`, `components`, `context`, `hooks
 
 Mục **Duyệt sản phẩm** mặc định lọc yêu cầu chờ duyệt, tự tải lại mỗi 10 giây. Mở **Xét duyệt** để xem thông tin, giá bán, ảnh và tồn/giá nhập đề nghị; phiếu Excel hiển thị từng dòng/lô/hạn dùng. **Duyệt thay đổi** mới áp dụng vào dữ liệu đang bán; **Từ chối** cần lý do để nhân viên xem và gửi lại. Có thể lọc lịch sử đã duyệt/từ chối. Nếu sản phẩm đã đổi sau khi gửi yêu cầu, hệ thống chặn ghi đè; từ chối yêu cầu cũ để nhân viên gửi lại.
 
+Khi xét duyệt phiếu nhập, chọn **Hiển thị đang bán** rồi bấm **Duyệt thay đổi** để đăng bán đồng loạt các sản phẩm mới/bản nháp đã đủ ảnh và quy cách. Không chọn thì sản phẩm mới giữ bản nháp. Sản phẩm thiếu ảnh vẫn nháp và được liệt kê trong kết quả; sản phẩm đã ngừng bán giữ nguyên. Chi tiết lịch sử lưu kết quả đăng bán để kiểm tra lại.
+
 Khoảng ngày tính theo Việt Nam, tối đa 367 ngày. Doanh thu lấy tiền cuối cùng của đơn hoàn tất PAID/REFUNDED, gồm phí giao sau ưu đãi; phần hoàn tiền trình bày riêng. Lợi nhuận gộp = doanh thu − hoàn tiền − giá vốn, chưa trừ vận hành/giao hàng.
 
 Mục **Nhà cung cấp** (`/suppliers`) hỗ trợ thêm, xem và sửa mã/tên/số điện thoại. Chi tiết có số phiếu đã ghi nhận, tổng giá trị nhập, tổng lượng tách theo đơn vị và bảng SKU đã nhập. Chọn nhà cung cấp này khi nhập Excel ở phía nhân viên; thống kê chỉ tăng sau khi phiếu được duyệt. Giá trị nhập chưa thể hiện công nợ hay các khoản đã thực thanh toán.

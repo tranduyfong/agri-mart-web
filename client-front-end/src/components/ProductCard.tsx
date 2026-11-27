@@ -60,7 +60,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
   return (
     <div className="flex h-full flex-col rounded-xl border border-gray-100 bg-white p-3 transition hover:shadow-md">
       {/* Ảnh sản phẩm */}
-      <div className="relative flex h-32 items-center justify-center rounded-lg bg-gray-50">
+      <div className="relative flex h-32 items-center justify-center rounded-lg">
         <Link
           to={detailPath}
           aria-label={`Xem ${product.name}`}
