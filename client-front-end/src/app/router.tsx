@@ -15,10 +15,15 @@ import OrdersPage from '../pages/OrdersPage';
 import VnpayReturnPage from '../pages/VnpayReturnPage';
 import WishlistPage from '../pages/WishlistPage';
 import AccountPage from '../pages/AccountPage';
+import AboutPage from '../pages/AboutPage';
+import InformationPage from '../pages/InformationPage';
+import FaqPage from '../pages/FaqPage';
+import OffersPage from '../pages/OffersPage';
 import PersonalInformationForm from '../containers/account/PersonalInformationForm';
 import AddressBookSection from '../containers/account/AddressBookSection';
 import ChangePasswordForm from '../containers/account/ChangePasswordForm';
 import { ROUTES } from '../utils/constants';
+import { INFORMATION_PAGES } from '../utils/informationPages';
 
 // Khai báo các trang của ứng dụng: mỗi đường dẫn (path) tương ứng với 1 trang (element)
 export const router = createBrowserRouter([
@@ -71,6 +76,13 @@ export const router = createBrowserRouter([
       { path: 'change-password', element: <ChangePasswordForm /> },
     ],
   },
+  {
+    path: ROUTES.ABOUT,
+    element: <AboutPage />,
+  },
+  { path: ROUTES.FAQ, element: <FaqPage /> },
+  { path: ROUTES.OFFERS, element: <OffersPage /> },
+  ...INFORMATION_PAGES.map((page) => ({ path: page.path, element: <InformationPage /> })),
   {
     // Đường dẫn không tồn tại -> về trang chủ
     path: '*',

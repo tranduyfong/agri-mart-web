@@ -27,6 +27,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
 
   // API/ảnh/font tải xong có thể đổi chiều cao trang. Đo lại để các khối đang trong màn hình hiện ngay.
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
     const content = contentRef.current;
     if (!content) return;
     let frame = 0;

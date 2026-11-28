@@ -8,6 +8,7 @@ import type { Promotion } from '../types/promotion';
 const useActivePromotions = (isFlashSale: boolean) => {
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   // Hủy yêu cầu khi rời màn hình, tránh cập nhật từ lần tải cũ.
   useEffect(() => {
@@ -18,7 +19,10 @@ const useActivePromotions = (isFlashSale: boolean) => {
         if (!controller.signal.aborted) setPromotions(items);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setPromotions([]);
+        if (!controller.signal.aborted) {
+          setPromotions([]);
+          setHasError(true);
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -26,7 +30,7 @@ const useActivePromotions = (isFlashSale: boolean) => {
     return () => controller.abort();
   }, [isFlashSale]);
 
-  return { promotions, isLoading };
+  return { promotions, isLoading, hasError };
 };
 
 export default useActivePromotions;
