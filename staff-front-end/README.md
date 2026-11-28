@@ -1,6 +1,6 @@
 # Agri-Mart · Không gian nhân viên
 
-Project độc lập với `client-front-end`, dùng React, TypeScript, Vite, Ant Design, Tailwind CSS, Axios, React Router, AOS và font Be Vietnam Pro như phía khách hàng. Trạng thái đăng nhập dùng Context và hooks, **không dùng Redux**. Hệ thống dùng một kho chung; DB cũ cần chuyển theo [hướng dẫn chuyển dữ liệu](../back-end/SINGLE-STORE.md).
+Project độc lập với `client-front-end`, dùng React, TypeScript, Vite, Ant Design, Tailwind CSS, Axios, React Router, AOS và font Be Vietnam Pro như phía khách hàng. Trạng thái đăng nhập dùng Context và hooks, **không dùng Redux**. Hệ thống dùng một kho chung.
 
 ## Chạy project
 

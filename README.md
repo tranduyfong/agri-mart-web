@@ -31,5 +31,3 @@ npm run dev:admin
 ```
 
 Khách hàng dùng http://localhost:5173, nhân viên dùng http://localhost:5175 và quản trị dùng http://localhost:5177. Nếu đã mở giao diện thì không cần chạy lại. Vẫn có thể vào từng thư mục rồi chạy `npm run dev` như trước.
-
-Nếu dùng database từ bản còn cơ sở, xem [chuyển dữ liệu một lần](back-end/SINGLE-STORE.md).

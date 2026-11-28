@@ -8,8 +8,7 @@
     "scripts": {
         "start": "node src/index.js",
         "dev": "nodemon src/index.js",
-        "seed": "node seed.js",
-        "migrate:single-store": "node migrate-single-store.js"
+        "seed": "node seed.js"
     },
     "keywords": [],
     "author": "",
