@@ -27,7 +27,7 @@ const roomSummary = (room, unreadCount = 0, last = null) => ({
     status: room.status,
     waiting_for_staff: !!room.waiting_for_staff,
     ai_enabled: gemini.isEnabled(),
-    ai_pending: gemini.isEnabled() && !!room.ai_pending,
+    ai_pending: room.status === 'AI_ACTIVE' && !room.waiting_for_staff && chatAi.isReplyPending(room._id),
     assigned_staff_id: (room.assigned_staff_id?._id || room.assigned_staff_id)?.toString() || null,
     staff_name: room.assigned_staff_id?.full_name || null,
     updated_at: room.updated_at,
@@ -111,7 +111,7 @@ const claimRoom = async (userId, id) => {
     if (!mongoose.isObjectIdOrHexString(id)) throw new Error('RESOURCE_NOT_FOUND');
     const room = await ChatRoom.findOneAndUpdate(
         { _id: id, $or: [{ status: 'AI_ACTIVE' }, { status: 'STAFF_ACTIVE', assigned_staff_id: userId }] },
-        { $set: { status: 'STAFF_ACTIVE', assigned_staff_id: userId, ai_pending: false, ai_locked_until: null, waiting_for_staff: false, handoff_reason: null } }, { new: true }
+        { $set: { status: 'STAFF_ACTIVE', assigned_staff_id: userId, waiting_for_staff: false, handoff_reason: null } }, { new: true }
     );
     if (!room) throw new Error('ROOM_TAKEN');
     notifyChatChanged(room);
@@ -160,7 +160,6 @@ const sendMessage = async (userId, id, content, files = [], clientId, customer =
                     // Khôi phục phòng cũ bị kẹt do lỗi kỹ thuật, nhưng không chen vào yêu cầu gặp người thật/đơn hàng.
                     if (room.status === 'AI_ACTIVE' && room.waiting_for_staff && !room.handoff_reason &&
                         !room.assigned_staff_id && isShoppingQuestion(content) && !wantsStaff(content) && !needsOrderSupport(content)) room.waiting_for_staff = false;
-                    if (room.status === 'AI_ACTIVE' && !room.waiting_for_staff && gemini.isEnabled()) room.ai_pending = true;
                 } else {
                     room = await ChatRoom.findOne({ _id: id, status: 'STAFF_ACTIVE', assigned_staff_id: userId }).session(session);
                     if (!room) throw new Error('ROOM_TAKEN');
@@ -181,8 +180,10 @@ const sendMessage = async (userId, id, content, files = [], clientId, customer =
     }
     if (duplicate) deleteUploadedFiles(files);
     else {
+        if (customer && savedRoom.status === 'AI_ACTIVE' && !savedRoom.waiting_for_staff && gemini.isEnabled()) {
+            chatAi.queueReply(savedRoom);
+        }
         notifyChatChanged(savedRoom);
-        if (customer && savedRoom.ai_pending) chatAi.queueReply(savedRoom.id);
     }
     try { return await getRoom(savedRoom.id, userId, customer); }
     catch (error) { error.keepUploads = true; throw error; }

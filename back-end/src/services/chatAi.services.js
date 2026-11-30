@@ -11,6 +11,7 @@ const { getProductDiscounts } = require('./product.services');
 const { getShoppingRequest, getMissingGroups, isShoppingQuestion, wantsStaff, needsOrderSupport } = require('../utils/chatShopping.util');
 const { getFoodGuidance } = require('../utils/foodGuidance.util');
 
+const waitingRooms = new Map();
 const activeRooms = new Set();
 const handoffText = 'Mình đã chuyển yêu cầu đến nhân viên cửa hàng. Bạn có thể nhắn thêm thông tin trong lúc chờ hỗ trợ nhé.';
 const offTopicText = 'Mình chỉ hỗ trợ các câu hỏi về cửa hàng, sản phẩm và cách mua hàng tại Agri-Mart. Bạn đang cần tìm sản phẩm nào?';
@@ -94,119 +95,105 @@ const buildAnswer = async (history, catalog, request, guidance, feedback = '') =
     });
 };
 
-// Giành khóa hội thoại, tạo phản hồi rồi kiểm tra lại câu hỏi mới nhất và người đang phụ trách trước khi lưu.
 const processRoom = async (id) => {
-    // Khóa có thời hạn để một phòng không gọi AI song song và có thể được xử lý lại nếu tiến trình bị dừng.
-    const lockUntil = new Date(Date.now() + 120000);
-    const room = await ChatRoom.findOneAndUpdate({ _id: id, status: 'AI_ACTIVE', waiting_for_staff: { $ne: true }, ai_pending: true,
-        $or: [{ ai_locked_until: null }, { ai_locked_until: { $lte: new Date() } }] },
-    { $set: { ai_locked_until: lockUntil } }, { returnDocument: 'after' });
+    const room = await ChatRoom.findOne({ _id: id, status: 'AI_ACTIVE', waiting_for_staff: { $ne: true } });
     if (!room) return;
+    const history = (await ChatMessage.find({ room_id: id }).sort({ _id: -1 }).limit(24).lean()).reverse();
+    const latest = history.at(-1);
+    if (latest?.sender_type !== 'CUSTOMER') return;
+    const request = getShoppingRequest(history);
+    const guidance = getFoodGuidance(history);
+    let answer, catalog = [];
     try {
-        const history = (await ChatMessage.find({ room_id: id }).sort({ _id: -1 }).limit(24).lean()).reverse();
-        const latest = [...history].reverse().find((message) => message.sender_type === 'CUSTOMER');
-        if (!latest) {
-            await ChatRoom.updateOne({ _id: id, ai_locked_until: lockUntil }, { $set: { ai_pending: false } });
-            return;
-        }
-        const request = getShoppingRequest(history);
-        const guidance = getFoodGuidance(history);
-        let answer, catalog = [];
+        catalog = await getCatalog(history.filter((message) => message.sender_type === 'CUSTOMER').slice(-3).map((message) => message.content).join(' '), guidance.allows);
+        answer = await buildAnswer(history, catalog, request, guidance.notes);
+    } catch (error) {
+        // Không log payload hoặc key, vẫn giữ tin của khách khi Google lỗi/quá hạn mức.
+        console.warn('Trợ lý AI chưa thể phản hồi:', /^GEMINI_[A-Z_0-9]+$/.test(error.message) ? error.message : 'SERVICE_UNAVAILABLE');
+        answer = { scope: 'STORE', answer: 'Mình tạm chưa tra được dữ liệu để tư vấn chính xác. Bạn thử nhắn lại giúp mình nhé; nếu cần người hỗ trợ ngay, bạn có thể chọn “Gặp nhân viên”.', recommendations: [] };
+    }
+    // Câu hỏi chọn món/ngân sách đơn giản không khóa cuộc trò chuyện vào chờ người thật.
+    if (answer.scope === 'HANDOFF' && isShoppingQuestion(latest.content) && !wantsStaff(latest.content) && !needsOrderSupport(latest.content)) {
+        answer = { scope: 'STORE', answer: 'Mình vẫn có thể giúp bạn chọn thực phẩm. Bạn muốn ưu tiên món nào và có nguyên liệu nào sẵn ở nhà để mình cân đối bữa ăn hơn?', recommendations: [] };
+    }
+    // Chỉ chấp nhận ID có trong catalog đã gửi; mỗi sản phẩm giữ một quy cách để nhóm đặt không bị lặp.
+    const allowed = new Map(catalog.map((item) => [item.variant_id, item.product_id]));
+    const selected = [], selectedProducts = new Set();
+    for (const item of answer.scope === 'STORE' ? answer.recommendations : []) {
+        const productId = allowed.get(item.variant_id);
+        if (!productId || selectedProducts.has(productId)) continue;
+        selected.push(item);
+        selectedProducts.add(productId);
+    }
+    // Đọc lại kho sau khi Gemini trả lời vì lượng hàng có thể đã đổi trong thời gian chờ.
+    let recommendations = (await getRecommendations(selected)).filter((item) => item.available);
+    const total = (items) => items.reduce((sum, item) => sum + (item.line_total || 0), 0);
+    // Nếu đề xuất vượt ngân sách, cho AI sửa một lần với giá thật đã kiểm tra.
+    if (request.budget && total(recommendations) > request.budget) {
         try {
-            catalog = await getCatalog(history.filter((message) => message.sender_type === 'CUSTOMER').slice(-3).map((message) => message.content).join(' '), guidance.allows);
-            answer = await buildAnswer(history, catalog, request, guidance.notes);
-        } catch (error) {
-            // Không log payload hoặc key, vẫn giữ tin của khách khi Google lỗi/quá hạn mức.
-            console.warn('Trợ lý AI chưa thể phản hồi:', /^GEMINI_[A-Z_0-9]+$/.test(error.message) ? error.message : 'SERVICE_UNAVAILABLE');
-            answer = { scope: 'STORE', answer: 'Mình tạm chưa tra được dữ liệu để tư vấn chính xác. Bạn thử nhắn lại giúp mình nhé; nếu cần người hỗ trợ ngay, bạn có thể chọn “Gặp nhân viên”.', recommendations: [] };
-        }
-        // Câu hỏi chọn món/ngân sách đơn giản không khóa cuộc trò chuyện vào chờ người thật.
-        if (answer.scope === 'HANDOFF' && isShoppingQuestion(latest.content) && !wantsStaff(latest.content) && !needsOrderSupport(latest.content)) {
-            answer = { scope: 'STORE', answer: 'Mình vẫn có thể giúp bạn chọn thực phẩm. Bạn muốn ưu tiên món nào và có nguyên liệu nào sẵn ở nhà để mình cân đối bữa ăn hơn?', recommendations: [] };
-        }
-        // Chỉ chấp nhận ID có trong catalog đã gửi; mỗi sản phẩm giữ một quy cách để nhóm đặt không bị lặp.
-        const allowed = new Map(catalog.map((item) => [item.variant_id, item.product_id]));
-        const selected = [], selectedProducts = new Set();
-        for (const item of answer.scope === 'STORE' ? answer.recommendations : []) {
-            const productId = allowed.get(item.variant_id);
-            if (!productId || selectedProducts.has(productId)) continue;
-            selected.push(item);
-            selectedProducts.add(productId);
-        }
-        // Đọc lại kho sau khi Gemini trả lời vì lượng hàng có thể đã đổi trong thời gian chờ.
-        let recommendations = (await getRecommendations(selected)).filter((item) => item.available);
-        const total = (items) => items.reduce((sum, item) => sum + (item.line_total || 0), 0);
-        // Nếu đề xuất vượt ngân sách, cho AI sửa một lần với giá thật đã kiểm tra.
-        if (request.budget && total(recommendations) > request.budget) {
-            try {
-                const retry = await buildAnswer(history, catalog, request, guidance.notes,
-                    'Gợi ý trước vượt ngân sách. Hãy tính lại theo giá từng lô; nếu không đủ ngân sách, giải thích và hỏi điều chỉnh, không tự chuyển nhân viên.');
-                if (retry.scope === 'STORE') {
-                    const references = retry.recommendations.filter((item, index, all) => allowed.has(item.variant_id) &&
-                        all.findIndex((other) => allowed.get(other.variant_id) === allowed.get(item.variant_id)) === index);
-                    recommendations = (await getRecommendations(references)).filter((item) => item.available);
-                    answer = retry;
-                }
-            } catch { /* Vẫn trả lời được bằng thông báo ngân sách bên dưới, không khóa chat. */ }
-        }
-        const overBudget = request.budget && total(recommendations) > request.budget;
-        if (overBudget) recommendations = [];
-        const missing = getMissingGroups(recommendations.map((item) => ({ ...item,
-            category_name: catalog.find((entry) => entry.variant_id === item.variant_id)?.category_name || '' })), request);
-        let content = answer.scope === 'OFF_TOPIC' ? offTopicText : answer.scope === 'HANDOFF' ? handoffText
-            : overBudget ? `Với ngân sách ${request.budget.toLocaleString('vi-VN')}đ, mình chưa cân đối được nhóm thực phẩm bạn cần theo quy cách đang bán. Bạn có sẵn nguyên liệu nào ở nhà hoặc có thể điều chỉnh ngân sách một chút không?`
-                : answer.recommendations.length && !recommendations.length
-                    ? 'Các lựa chọn vừa tìm chưa đáp ứng đủ tồn kho hoặc quy cách bán. Mình sẽ không gợi ý món chưa mua được. Bạn muốn thử nguyên liệu thay thế nào?'
-                    : answer.answer.trim();
-        if (recommendations.length && missing.length) {
-            content += '\n\nNhóm gợi ý hiện còn thiếu ' + missing.map((group) => group === 'MEAT' ? 'thịt' : 'rau').join(' và ') +
-                '; mình chưa coi đây là bữa ăn đầy đủ cho số người bạn yêu cầu. Bạn có sẵn nguyên liệu nào để kết hợp không?';
-        }
-
-        await mongoose.connection.transaction(async (session) => {
-            const current = await ChatRoom.findOne({ _id: id, status: 'AI_ACTIVE', waiting_for_staff: { $ne: true }, ai_locked_until: lockUntil }).session(session);
-            if (!current) return;
-            const newest = await ChatMessage.findOne({ room_id: id, sender_type: 'CUSTOMER' }).sort({ _id: -1 }).session(session);
-            // Tin mới đến hoặc nhân viên tiếp nhận trong lúc AI đang nghĩ: bỏ câu trả lời cũ.
-            if (!newest?._id.equals(latest._id)) return;
-            if (!(await ChatMessage.exists({ reply_to: latest._id, sender_type: 'AI' }).session(session))) {
-                await ChatMessage.create([{ room_id: id, sender_type: 'AI', reply_to: latest._id, content, recommendations }], { session });
+            const retry = await buildAnswer(history, catalog, request, guidance.notes,
+                'Gợi ý trước vượt ngân sách. Hãy tính lại theo giá từng lô; nếu không đủ ngân sách, giải thích và hỏi điều chỉnh, không tự chuyển nhân viên.');
+            if (retry.scope === 'STORE') {
+                const references = retry.recommendations.filter((item, index, all) => allowed.has(item.variant_id) &&
+                    all.findIndex((other) => allowed.get(other.variant_id) === allowed.get(item.variant_id)) === index);
+                recommendations = (await getRecommendations(references)).filter((item) => item.available);
+                answer = retry;
             }
-            current.ai_pending = false;
-            current.waiting_for_staff = answer.scope === 'HANDOFF';
-            current.handoff_reason = answer.scope === 'HANDOFF'
-                ? wantsStaff(latest.content) ? 'CUSTOMER_REQUEST' : latest.attachments?.length ? 'IMAGE' : 'ORDER_SUPPORT'
-                : null;
-            await current.save({ session });
-        });
-        notifyChatChanged(room);
-    } finally {
-        await ChatRoom.updateOne({ _id: id, ai_locked_until: lockUntil }, { $set: { ai_locked_until: null } });
+        } catch { /* Vẫn trả lời được bằng thông báo ngân sách bên dưới, không khóa chat. */ }
+    }
+    const overBudget = request.budget && total(recommendations) > request.budget;
+    if (overBudget) recommendations = [];
+    const missing = getMissingGroups(recommendations.map((item) => ({ ...item,
+        category_name: catalog.find((entry) => entry.variant_id === item.variant_id)?.category_name || '' })), request);
+    let content = answer.scope === 'OFF_TOPIC' ? offTopicText : answer.scope === 'HANDOFF' ? handoffText
+        : overBudget ? `Với ngân sách ${request.budget.toLocaleString('vi-VN')}đ, mình chưa cân đối được nhóm thực phẩm bạn cần theo quy cách đang bán. Bạn có sẵn nguyên liệu nào ở nhà hoặc có thể điều chỉnh ngân sách một chút không?`
+            : answer.recommendations.length && !recommendations.length
+                ? 'Các lựa chọn vừa tìm chưa đáp ứng đủ tồn kho hoặc quy cách bán. Mình sẽ không gợi ý món chưa mua được. Bạn muốn thử nguyên liệu thay thế nào?'
+                : answer.answer.trim();
+    if (recommendations.length && missing.length) {
+        content += '\n\nNhóm gợi ý hiện còn thiếu ' + missing.map((group) => group === 'MEAT' ? 'thịt' : 'rau').join(' và ') +
+            '; mình chưa coi đây là bữa ăn đầy đủ cho số người bạn yêu cầu. Bạn có sẵn nguyên liệu nào để kết hợp không?';
+    }
+
+    await mongoose.connection.transaction(async (session) => {
+        const current = await ChatRoom.findOne({ _id: id, status: 'AI_ACTIVE', waiting_for_staff: { $ne: true } }).session(session);
+        if (!current) return;
+        const newest = await ChatMessage.findOne({ room_id: id, sender_type: 'CUSTOMER' }).sort({ _id: -1 }).session(session);
+        // Tin mới đến hoặc nhân viên tiếp nhận trong lúc AI đang nghĩ: bỏ câu trả lời cũ.
+        if (!newest?._id.equals(latest._id)) return;
+        if (!(await ChatMessage.exists({ reply_to: latest._id, sender_type: 'AI' }).session(session))) {
+            await ChatMessage.create([{ room_id: id, sender_type: 'AI', reply_to: latest._id, content, recommendations }], { session });
+        }
+        current.waiting_for_staff = answer.scope === 'HANDOFF';
+        current.handoff_reason = answer.scope === 'HANDOFF'
+            ? wantsStaff(latest.content) ? 'CUSTOMER_REQUEST' : latest.attachments?.length ? 'IMAGE' : 'ORDER_SUPPORT'
+            : null;
+        await current.save({ session });
+    });
+};
+
+// Chỉ giữ các phòng chờ trả lời trong bộ nhớ của backend.
+const isReplyPending = (id) => activeRooms.has(String(id)) || waitingRooms.has(String(id));
+
+const runQueue = () => {
+    for (const [id, room] of waitingRooms) {
+        if (activeRooms.size >= 2) break;
+        if (activeRooms.has(id)) continue;
+        waitingRooms.delete(id);
+        activeRooms.add(id);
+        void processRoom(id)
+            .catch(() => console.warn('AI chưa trả lời được hội thoại', id))
+            .finally(() => {
+                activeRooms.delete(id);
+                runQueue();
+                notifyChatChanged(room);
+            });
     }
 };
 
-// Giới hạn số yêu cầu Google đồng thời và không xử lý trùng một hội thoại trong cùng tiến trình.
-const queueReply = (id) => {
-    const key = String(id);
-    if (!gemini.isEnabled() || activeRooms.has(key) || activeRooms.size >= 2) return;
-    activeRooms.add(key);
-    void processRoom(id).catch(() => console.warn('Chưa xử lý được phản hồi AI, sẽ kiểm tra lại.'))
-        .finally(() => activeRooms.delete(key));
+const queueReply = (room) => {
+    waitingRooms.set(room.id, room);
+    runQueue();
 };
 
-// Kiểm tra định kỳ các hội thoại đang chờ để tiếp tục xử lý sau khi bận hoặc khởi động lại.
-const startWorker = () => {
-    if (!gemini.isEnabled()) return;
-    const recover = async () => {
-        try {
-            const rooms = await ChatRoom.find({ ai_pending: true, status: 'AI_ACTIVE', waiting_for_staff: { $ne: true },
-                $or: [{ ai_locked_until: null }, { ai_locked_until: { $lte: new Date() } }] }).select('_id').sort({ updated_at: 1 }).limit(10).lean();
-            rooms.forEach((room) => queueReply(room._id));
-        } catch { console.warn('Chưa kiểm tra được hàng đợi trợ lý AI.'); }
-    };
-    void recover();
-    const timer = setInterval(recover, 3000);
-    timer.unref();
-};
-
-module.exports = { getCatalog, getRecommendations, queueReply, startWorker };
+module.exports = { getCatalog, getRecommendations, queueReply, isReplyPending };
