@@ -13,12 +13,3 @@ npm run dev
 ```
 
 Mở **http://localhost:5175**. `VITE_API_URL` mặc định là `http://localhost:8000/api`. Chạy backend riêng bằng `npm run dev` trong `back-end`; cập nhật `MONGODB_URL` trong `.env` backend. Các thao tác nhập kho, đặt hàng và hội thoại dùng transaction nên MongoDB cần replica set; MongoDB Atlas đã hỗ trợ.
-
-Để có dữ liệu mẫu, chạy `npm run seed` trong `back-end`. Tài khoản mẫu:
-
-| Vai trò | Email | Mật khẩu ban đầu |
-| --- | --- | --- |
-| Nhân viên | staff.demo@agrimart.local | Demo@123 |
-| Quản trị viên | admin.demo@agrimart.local | Demo@123 |
-
-Chạy lại seed bổ sung các quyền mới cho riêng nhân viên demo, thêm một bản tin nháp và một hội thoại mẫu. Seed không đặt lại mật khẩu và không tự đăng ký nhận bản tin cho người dùng.

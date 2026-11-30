@@ -12,4 +12,4 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Mở **http://localhost:5177**. Backend chạy cổng 8000, `VITE_API_URL` đặt trong `.env`. Tài khoản sau seed: **admin.demo@agrimart.local / Demo@123** nếu chưa đổi. Token quản trị có khóa riêng `admin.accessToken`; STAFF/CUSTOMER không truy cập được API quản trị.
+Mở **http://localhost:5177**. Backend chạy cổng 8000, `VITE_API_URL` đặt trong `.env`. Token quản trị có khóa riêng `admin.accessToken`; STAFF/CUSTOMER không truy cập được API quản trị.
