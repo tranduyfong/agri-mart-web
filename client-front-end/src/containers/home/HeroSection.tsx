@@ -1,7 +1,8 @@
 // Banner đầu trang tự chuyển ảnh, tìm kiếm sản phẩm và popup quảng cáo chỉ có ảnh liên kết/nút đóng.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Carousel, Input, Modal, Select } from 'antd';
+import { Button, Carousel, Input, Modal, Select, type InputRef } from 'antd';
+import Typed from 'typed.js';
 import contentService, { type PublicBanner } from '../../services/contentService';
 import { getFileUrl } from '../../utils/fileUrl';
 import { AppstoreOutlined, SearchOutlined, CloseOutlined } from '@ant-design/icons';
@@ -11,6 +12,7 @@ import storeImage from '../../assets/images/why-store.jpg';
 import useCategories from '../../hooks/useCategories';
 import { ROUTES } from '../../utils/constants';
 
+const SEARCH_HINT = 'Bạn đang tìm sản phẩm gì?';
 const BANNERS = [
   {
     image: heroImage,
@@ -34,6 +36,9 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const { categories } = useCategories();
   const [keyword, setKeyword] = useState('');
+  const searchRef = useRef<InputRef>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const showSearchHints = !searchFocused && !keyword;
   const [banners, setBanners] = useState<PublicBanner[]>([]);
   const [popup, setPopup] = useState<PublicBanner | null>(null);
   // Tải ảnh banner/popup từ backend khi mở trang; dữ liệu tải về sau khi rời trang không được ghi vào state.
@@ -62,6 +67,25 @@ const HeroSection = () => {
   };
   const [categoryId, setCategoryId] = useState<string>();
   const [autoplay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useEffect(() => {
+    const input = searchRef.current?.input;
+    if (!input || !autoplay || !showSearchHints) return;
+    input.placeholder = '';
+    const hints = new Typed(input, {
+      attr: 'placeholder',
+      strings: ['Tìm rau cải xanh', 'Tìm cà chua', 'Tìm trái cây theo mùa'],
+      typeSpeed: 55,
+      backSpeed: 28,
+      backDelay: 1800,
+      loop: true,
+      showCursor: false,
+    });
+    return () => {
+      hints.destroy();
+      input.placeholder = SEARCH_HINT;
+    };
+  }, [autoplay, showSearchHints]);
 
   // Bấm "Tìm sản phẩm" -> sang trang cửa hàng kèm điều kiện tìm kiếm trên đường dẫn
   const handleSearch = () => {
@@ -130,10 +154,14 @@ const HeroSection = () => {
       <div className="relative mx-auto -mt-10 max-w-7xl px-4">
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-lg md:flex-row md:items-end">
           <div className="flex-1">
-            <p className="mb-1.5 text-xs font-semibold text-gray-900">Tìm sản phẩm</p>
+            <label htmlFor="home-product-search" className="mb-1.5 block text-xs font-semibold text-gray-900">Tìm sản phẩm</label>
             <Input
+              id="home-product-search"
+              ref={searchRef}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               size="large"
-              placeholder="Bạn đang tìm sản phẩm gì?"
+              placeholder={SEARCH_HINT}
               prefix={<SearchOutlined className="text-gray-400" />}
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
