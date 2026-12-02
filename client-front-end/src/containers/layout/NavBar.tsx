@@ -96,9 +96,7 @@ const NavBar = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-gray-100 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-3 sm:px-4">
-        <div className="[&_span]:text-base [&_svg]:h-6 [&_svg]:w-6 sm:[&_span]:text-xl sm:[&_svg]:h-7 sm:[&_svg]:w-7">
-          <Logo />
-        </div>
+        <Logo />
 
         {/* Menu chính, chỉ hiện trên màn hình lớn */}
         <nav className="hidden items-center gap-10 text-sm lg:flex font-bold">
