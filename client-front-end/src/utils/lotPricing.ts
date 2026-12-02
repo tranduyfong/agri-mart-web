@@ -10,6 +10,9 @@ export interface LotPricePart extends SaleLot {
   line_total: number;
 }
 
+export const sortSaleLots = (lots: SaleLot[]) => [...lots].sort((a, b) =>
+  new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime() || a.batch_code.localeCompare(b.batch_code));
+
 export const quoteSaleLots = (
   variant: { list_price: number; sale_lots?: SaleLot[] } | undefined,
   quantity: number,
@@ -17,7 +20,7 @@ export const quoteSaleLots = (
 ) => {
   let remaining = quantity;
   const parts: LotPricePart[] = [];
-  for (const lot of variant?.sale_lots || []) {
+  for (const lot of sortSaleLots(variant?.sale_lots || [])) {
     if (remaining <= 0) break;
     const taken = Math.min(remaining, lot.quantity);
     const price = Math.round(lot.list_price * (1 - discount / 100));

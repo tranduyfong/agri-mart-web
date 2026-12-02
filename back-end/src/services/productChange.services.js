@@ -5,6 +5,8 @@ const ProductChange = require('../models/productChange');
 const User = require('../models/user');
 const Supplier = require('../models/supplier');
 const productService = require('./product.services');
+const { sortLotsByExpiry } = require('../utils/productStock.util');
+const { getProductChanges } = require('../utils/productChanges.util');
 
 // Không so sánh số lượng tồn: khách đặt hàng trong lúc chờ duyệt vẫn được phép mua.
 const productContent = (product) => ({
@@ -121,8 +123,12 @@ const getChange = async (user, id) => {
         if (snapshot) {
             const category = await require('../models/category').findById(snapshot.category_id).select('name').lean();
             snapshot.category_name = category?.name || 'Danh mục không còn tồn tại';
+            for (const variant of snapshot.variants) {
+                if (variant.lot_prices) variant.lot_prices = sortLotsByExpiry(variant.lot_prices);
+            }
         }
     }
+    if (change.type === 'UPDATE') change.changes = getProductChanges(change.before, change.after);
     // Không gửi các đường dẫn file tạm hay thông tin quyền nội bộ cho giao diện.
     if (change.type === 'IMPORT') {
         change.rows = change.data.items.map((item, index) => ({ ...item, row_number: index + 1 }));

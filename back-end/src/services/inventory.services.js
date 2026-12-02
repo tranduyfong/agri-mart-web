@@ -4,7 +4,6 @@ const Product = require('../models/product');
 const Order = require('../models/order');
 const Category = require('../models/category');
 const GoodsReceipt = require('../models/goodsReceipt');
-const productService = require('./product.services');
 const { normalizeSearch } = require('../utils/string.util');
 const { getToday, parseDate } = require('../utils/date.util');
 const { isImageUrl } = require('../utils/validation.util');
@@ -198,7 +197,7 @@ const getReceipt = async (receiptId) => {
     };
 };
 
-// Nhân viên gửi yêu cầu nhập chờ duyệt; admin được áp dụng theo luồng có kiểm tra dữ liệu.
+// Màn hình nhập hàng luôn gửi chờ duyệt; chỉ bước duyệt mới ghi phiếu và cộng kho.
 const confirmImport = async (userId, data) => {
     if (!data.supplier_id) throw new Error('SUPPLIER_REQUIRED');
     if (
@@ -208,34 +207,14 @@ const confirmImport = async (userId, data) => {
         data.source_file.length > 200
     )
         throw new Error('INVALID_DATA');
-    const user = await require('../models/user').findById(userId);
-    if (user?.role !== 'ADMIN') {
-        return require('./productChange.services').submitImport(userId, {
-            items: data.rows,
-            supplier_id: data.supplier_id || null,
-            note: String(data.note || '').slice(0, 1000),
-            user_id: userId,
-            import_key: data.import_key,
-            source_file: data.source_file
-        });
-    }
-    const existing = await GoodsReceipt.findOne({ created_by: userId, import_key: data.import_key });
-    if (existing) return getReceipt(existing._id.toString());
-    const preview = await previewImport(data.rows);
-    if (preview.error_rows) {
-        const error = new Error('IMPORT_INVALID_ROWS');
-        error.rows = preview.rows.filter((row) => row.errors.length);
-        throw error;
-    }
-    const result = await productService.importGoods({
-        items: preview.rows.map((row) => row.data),
+    return require('./productChange.services').submitImport(userId, {
+        items: data.rows,
         supplier_id: data.supplier_id || null,
         note: String(data.note || '').slice(0, 1000),
         user_id: userId,
         import_key: data.import_key,
         source_file: data.source_file
     });
-    return getReceipt(result.receipt_id);
 };
 
 module.exports = { getInventory, previewImport, confirmImport, getReceipt };

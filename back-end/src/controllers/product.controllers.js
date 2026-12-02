@@ -105,7 +105,7 @@ const getManageProductDetail = async (req, res) => {
     }
 };
 
-// Đọc multipart/quy cách/ảnh; STAFF gửi đề nghị chờ duyệt, ADMIN áp dụng theo nghiệp vụ sản phẩm.
+// Màn hình quản lý sản phẩm luôn gửi chờ duyệt, kể cả khi đăng nhập bằng ADMIN.
 const addProduct = async (req, res) => {
     // Lấy danh sách file ảnh đã được middleware upload xuống ổ cứng
     const uploadedFiles = req.files || [];
@@ -126,13 +126,8 @@ const addProduct = async (req, res) => {
         productData.user_id = req.user.userId;
         productData.can_import = req.user.role === 'ADMIN' || req.user.permissions.includes('INVENTORY_MANAGE');
 
-        if (req.user.role !== 'ADMIN') {
-            const pending = await productChangeService.submitProduct(req.user.userId, 'CREATE', productData);
-            return successResponse(res, pending, null, 'Đã gửi sản phẩm chờ quản trị viên duyệt', 202);
-        }
-
-        const result = await productService.createProduct(productData);
-        return successResponse(res, result, null, 'Thêm sản phẩm thành công', 201);
+        const pending = await productChangeService.submitProduct(req.user.userId, 'CREATE', productData);
+        return successResponse(res, pending, null, 'Đã gửi sản phẩm chờ quản trị viên duyệt', 202);
     } catch (error) {
         // Lưu DB lỗi thì xóa ảnh vừa upload, tránh rác trên server
         deleteUploadedFiles(uploadedFiles);
@@ -181,13 +176,8 @@ const updateProduct = async (req, res) => {
             uploaded_files: uploadedFiles
         };
 
-        if (req.user.role !== 'ADMIN') {
-            const pending = await productChangeService.submitProduct(req.user.userId, 'UPDATE', productData);
-            return successResponse(res, pending, null, 'Đã gửi thay đổi chờ quản trị viên duyệt', 202);
-        }
-        const result = await productService.updateProduct(productData);
-
-        return successResponse(res, result, null, 'Cập nhật sản phẩm thành công');
+        const pending = await productChangeService.submitProduct(req.user.userId, 'UPDATE', productData);
+        return successResponse(res, pending, null, 'Đã gửi thay đổi chờ quản trị viên duyệt', 202);
     } catch (error) {
         // Lưu DB lỗi thì xóa ảnh mới vừa upload
         deleteUploadedFiles(uploadedFiles);
@@ -241,22 +231,12 @@ const importGoods = async (req, res) => {
             note,
             user_id: req.user.userId
         };
-        if (req.user.role !== 'ADMIN') {
-            return successResponse(
-                res,
-                await productChangeService.submitImport(req.user.userId, data),
-                null,
-                'Đã gửi phiếu nhập chờ duyệt',
-                202
-            );
-        }
-        const result = await productService.importGoods(data);
-
         return successResponse(
             res,
-            result,
+            await productChangeService.submitImport(req.user.userId, data),
             null,
-            `Nhập hàng thành công ${result.total_rows} dòng (tạo mới ${result.created_products} sản phẩm, ${result.created_variants} SKU)`
+            'Đã gửi phiếu nhập chờ duyệt',
+            202
         );
     } catch (error) {
         if (['IMPORT_INVALID_ROWS', 'SUPPLIER_REQUIRED'].includes(error.message)) return staffErrorResponse(res, error);

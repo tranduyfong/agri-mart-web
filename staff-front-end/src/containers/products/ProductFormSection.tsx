@@ -47,7 +47,7 @@ const required = [{ required: true, message: 'Vui lòng nhập thông tin' }];
 const ProductForm = ({ product, lookups }: { product: ProductDetail | null; lookups: Lookups }) => {
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const { hasPermission, user } = useAuth();
+  const { hasPermission } = useAuth();
   const [files, setFiles] = useState<UploadFile[]>([]),
     [removed, setRemoved] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
@@ -98,8 +98,8 @@ const ProductForm = ({ product, lookups }: { product: ProductDetail | null; look
         if (file.originFileObj) data.append('images', file.originFileObj);
       });
       await productService.saveProduct(product?.id, data);
-      message.success(user?.role === 'ADMIN' ? 'Đã lưu sản phẩm' : 'Đã gửi yêu cầu chờ quản trị viên duyệt');
-      navigate(user?.role === 'ADMIN' ? '/products' : '/product-changes');
+      message.success('Đã gửi yêu cầu chờ quản trị viên duyệt');
+      navigate('/product-changes');
     } catch (reason) {
       setError(getErrorMessage(reason));
     } finally {
@@ -123,13 +123,11 @@ const ProductForm = ({ product, lookups }: { product: ProductDetail | null; look
       }
     >
       <div className="space-y-6">
-        {user?.role !== 'ADMIN' && (
-          <Alert
-            type="info"
-            showIcon
-            title="Thay đổi được gửi chờ quản trị viên duyệt. Sản phẩm đang bán chưa thay đổi cho đến khi được chấp nhận."
-          />
-        )}
+        <Alert
+          type="info"
+          showIcon
+          title="Thay đổi được gửi chờ quản trị viên duyệt. Sản phẩm đang bán chưa thay đổi cho đến khi được chấp nhận."
+        />
         <Panel title="Thông tin cơ bản">
           <div className="grid gap-x-6 md:grid-cols-2">
             <Form.Item name="name" label="Tên sản phẩm *" rules={required}>
@@ -186,12 +184,24 @@ const ProductForm = ({ product, lookups }: { product: ProductDetail | null; look
                       {!!product?.variants[field.name]?.stock_lots?.length && (
                         <div className="mb-4 rounded-lg bg-page-gray p-4">
                           <p className="mb-3 font-medium">Giá bán theo lô · ưu tiên lô gần hết hạn</p>
+                          <p className="mb-4 text-sm text-muted">
+                            Giá mặc định dùng cho lô mới chưa khai báo giá riêng. Muốn đổi giá hàng đang bán,
+                            hãy sửa đúng lô còn hàng bên dưới rồi gửi duyệt. Lô hết hàng hoặc hết hạn không được bán.
+                          </p>
                           {(product.variants[field.name].stock_lots || []).map((lot, index) => (
                             <div key={lot.batch_code} className="grid items-center gap-3 sm:grid-cols-2">
-                              <p className="text-sm">{lot.batch_code} · HSD {dayjs(lot.expiry_date).format('DD/MM/YYYY')}</p>
+                              <div className="text-sm">
+                                <p>{lot.batch_code} · HSD {dayjs(lot.expiry_date).format('DD/MM/YYYY')}</p>
+                                <p className={lot.quantity > 0 && !dayjs(lot.expiry_date).isBefore(dayjs(), 'day') ? 'text-primary' : 'text-muted'}>
+                                  {dayjs(lot.expiry_date).isBefore(dayjs(), 'day') ? 'Đã hết hạn'
+                                    : lot.quantity <= 0 ? 'Đã hết hàng'
+                                    : `Còn ${lot.quantity.toLocaleString('vi-VN')} ${product.variants[field.name].unit}`}
+                                </p>
+                              </div>
                               <Form.Item name={[field.name, 'lot_prices', index, 'batch_code']} hidden><Input /></Form.Item>
                               <Form.Item name={[field.name, 'lot_prices', index, 'list_price']} label="Giá bán (đ)" rules={required}>
-                                <InputNumber className="w-full!" min={0} precision={0} />
+                                <InputNumber className="w-full!" min={0} precision={0}
+                                  disabled={lot.quantity <= 0 || dayjs(lot.expiry_date).isBefore(dayjs(), 'day')} />
                               </Form.Item>
                             </div>
                           ))}
@@ -384,7 +394,7 @@ const ProductForm = ({ product, lookups }: { product: ProductDetail | null; look
             <Button disabled={busy}>Hủy</Button>
           </Link>
           <Button type="primary" htmlType="submit" loading={busy}>
-            {user?.role === 'ADMIN' ? 'Lưu sản phẩm' : 'Gửi duyệt sản phẩm'}
+            Gửi duyệt sản phẩm
           </Button>
         </div>
       </div>

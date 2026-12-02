@@ -10,7 +10,7 @@ const GoodsReceipt = require('../models/goodsReceipt');
 const { getSearchScore, getSearchSuggestion } = require('../utils/levenshtein.util');
 const { recommendProducts } = require('../utils/recommendation.util');
 const { getToday, parseDate } = require('../utils/date.util');
-const { availableStock, getVariantPrice, getLotPrice, getSaleLots } = require('../utils/productStock.util');
+const { availableStock, getVariantPrice, getLotPrice, getSaleLots, sortLotsByExpiry } = require('../utils/productStock.util');
 const { deleteUploadedFiles } = require('../utils/file.util');
 const { getAllocationCost } = require('../utils/report.util');
 const { isImageUrl } = require('../utils/validation.util');
@@ -210,7 +210,7 @@ const getProductDetail = async ({ id, slug, onlyPublished }) => {
             stock_quantity: availableStock(variant),
             ...(!onlyPublished
                 ? {
-                      stock_lots: variant.stocks.map((stock) => ({
+                      stock_lots: sortLotsByExpiry(variant.stocks).map((stock) => ({
                           batch_code: stock.batch_code,
                           quantity: stock.quantity,
                           list_price: getLotPrice(variant, stock),
@@ -370,11 +370,14 @@ const updateProduct = async (data, session = null, validateOnly = false) => {
             // Chỉ sửa giá bán; lượng tồn và giá vốn vẫn giữ theo chứng từ.
             if (variant.lot_prices !== undefined) {
                 if (!Array.isArray(variant.lot_prices)) throw new Error('INVALID_PRODUCT_DATA');
+                const batches = new Set();
                 for (const value of variant.lot_prices) {
+                    if (!value || batches.has(value.batch_code)) throw new Error('INVALID_PRODUCT_DATA');
                     const lot = current.stocks.find((stock) => stock.batch_code === value.batch_code);
                     if (!lot || !Number.isSafeInteger(value.list_price) || value.list_price < 0)
                         throw new Error('INVALID_PRODUCT_DATA');
                     lot.list_price = value.list_price;
+                    batches.add(value.batch_code);
                 }
             }
         } else {

@@ -29,7 +29,19 @@ export interface ProductSnapshot {
     lot_prices?: { batch_code: string; expiry_date: string; list_price: number }[] }[];
   initial_stock?: (StockInput | null)[];
 }
+export interface ProductFieldChange {
+  key: string;
+  label: string;
+  type: 'text' | 'price' | 'images' | 'status' | 'date';
+  before: string | number | string[] | null;
+  after: string | number | string[] | null;
+  sku?: string;
+  variant_name?: string;
+  batch_code?: string;
+  expiry_date?: string;
+}
 export interface ProductChangeDetail extends ProductChange {
+  changes?: ProductFieldChange[];
   before: ProductSnapshot | null;
   after: ProductSnapshot | null;
   rows?: (StockInput & {

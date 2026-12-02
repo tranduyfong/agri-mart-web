@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Modal } from 'antd';
 import QuantitySelector from './QuantitySelector';
 import LotPriceDetails from './LotPriceDetails';
+import SaleLotPrices from './SaleLotPrices';
 import { quoteSaleLots } from '../utils/lotPricing';
 import type { ProductDetail, ProductVariant } from '../types/product';
 import { formatPrice } from '../utils/format';
@@ -53,6 +54,7 @@ const AddToCartModal = ({ product, onClose }: AddToCartModalProps) => {
         </div>
       </fieldset>
       {selected && <div className="mt-5"><p className="mb-2 text-sm font-semibold">Số lượng</p><QuantitySelector value={quantity} step={getQuantityStep(selected)} max={getMaxQuantity(selected)} unit={selected.unit} disabled={isBusy} onChange={(value) => setQuantity(normalizeQuantity(value, selected))} /></div>}
+      <SaleLotPrices lots={selected?.sale_lots} unit={selected?.unit || ''} discount={product.discount_percent || 0} />
       <LotPriceDetails parts={quote.parts} unit={selected?.unit || ''} />
       <div className="mt-5 flex justify-between border-t border-gray-100 pt-4"><span>Tạm tính</span><strong className="text-lg text-primary">{formatPrice(quote.total)}</strong></div>
     </Modal>

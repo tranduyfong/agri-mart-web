@@ -3,9 +3,37 @@ import { Alert, Image, Table, Tag } from 'antd';
 import Panel from './Panel';
 import { formatDate, formatPrice } from '../utils/format';
 import { getFileUrl } from '../utils/fileUrl';
-import { CHANGE_COLORS, CHANGE_STATUSES, type ProductChangeDetail, type ProductSnapshot } from '../types/productChange';
+import { CHANGE_COLORS, CHANGE_STATUSES, type ProductChangeDetail, type ProductSnapshot, type ProductFieldChange } from '../types/productChange';
 
 const productStatuses: Record<string, string> = { DRAFT: 'Bản nháp', PUBLISHED: 'Đang bán', ARCHIVED: 'Ngừng bán' };
+const ChangedValue = ({ change, value }: { change: ProductFieldChange; value: ProductFieldChange['before'] }) => {
+  if (value === null || value === '' || (Array.isArray(value) && !value.length)) return <>—</>;
+  if (change.type === 'images' && Array.isArray(value)) return (
+    <Image.PreviewGroup>
+      <div className="flex flex-wrap gap-2">
+        {value.map((url) => <Image key={url} src={getFileUrl(url)} width={72} height={72} styles={{ image: { objectFit: 'cover' } }} />)}
+      </div>
+    </Image.PreviewGroup>
+  );
+  if (change.type === 'price' && typeof value === 'number') return <>{formatPrice(value)}</>;
+  if (change.type === 'date') return <>{formatDate(String(value))}</>;
+  if (change.type === 'status') return <>{productStatuses[String(value)] || value}</>;
+  return <span className="whitespace-pre-wrap break-words">{String(value)}</span>;
+};
+
+const Changes = ({ items }: { items: ProductFieldChange[] }) => (
+  <Panel title="Nội dung thay đổi">
+    {items.length ? <Table rowKey="key" size="small" pagination={false} scroll={{ x: 600 }} dataSource={items} columns={[
+      { title: 'Thông tin', render: (_, row) => <div>
+        <p className="font-medium">{row.label}</p>
+        {row.sku && <p className="mt-1 text-xs text-muted">{row.sku} · {row.variant_name}</p>}
+        {row.batch_code && <p className="mt-1 text-xs text-muted">Lô {row.batch_code} · HSD {row.expiry_date ? formatDate(row.expiry_date) : '—'}</p>}
+      </div> },
+      { title: 'Trước thay đổi', width: '28%', render: (_, row) => <ChangedValue change={row} value={row.before} /> },
+      { title: 'Nội dung đề nghị', width: '28%', render: (_, row) => <ChangedValue change={row} value={row.after} /> },
+    ]} /> : <p className="text-sm text-muted">Không có nội dung thay đổi.</p>}
+  </Panel>
+);
 // Trình bày dữ liệu của một bản chụp để đối chiếu trước và sau thay đổi.
 const Snapshot = ({ title, data }: { title: string; data: ProductSnapshot }) => (
   <Panel title={title}>
@@ -156,6 +184,8 @@ const ProductChangeDetails = ({ change }: { change: ProductChangeDetail }) => (
           {formatPrice((change.rows || []).reduce((sum, row) => sum + row.quantity * (row.unit_cost || 0), 0))}
         </p>
       </Panel>
+    ) : change.type === 'UPDATE' ? (
+      <Changes items={change.changes || []} />
     ) : (
       <div className={change.before ? 'grid gap-5 xl:grid-cols-2' : ''}>
         {change.before && <Snapshot title="Trước thay đổi" data={change.before} />}

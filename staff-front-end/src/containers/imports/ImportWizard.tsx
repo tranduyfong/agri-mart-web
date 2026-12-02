@@ -164,7 +164,7 @@ const ImportWizard = () => {
         items={[
           { title: 'Chọn file' },
           { title: 'Kiểm tra dữ liệu' },
-          { title: user?.role === 'ADMIN' ? 'Ghi nhận nhập kho' : 'Gửi quản trị viên duyệt' },
+          { title: 'Gửi quản trị viên duyệt' },
         ]}
       />
       <div className="space-y-6">
@@ -346,9 +346,7 @@ const ImportWizard = () => {
               title={
                 preview.error_rows
                   ? `Còn ${preview.error_rows} dòng lỗi. Chưa có dữ liệu nào được nhập kho.`
-                  : user?.role === 'ADMIN'
-                    ? 'Tất cả dòng đã hợp lệ. Bạn có thể xác nhận nhập kho.'
-                    : 'Tất cả dòng hợp lệ. Gửi quản trị viên duyệt để cập nhật sản phẩm và tồn kho.'
+                  : 'Tất cả dòng hợp lệ. Gửi quản trị viên duyệt để cập nhật sản phẩm và tồn kho.'
               }
             />
             <div className="flex flex-wrap gap-3">
@@ -356,7 +354,7 @@ const ImportWizard = () => {
                 Chọn lại file / sửa thông tin
               </Button>
               <Button type="primary" disabled={!!preview.error_rows || previewDirty || !draft.supplierId} loading={busy} onClick={confirm}>
-                {user?.role === 'ADMIN' ? 'Xác nhận nhập kho' : 'Gửi duyệt phiếu nhập'}
+                Gửi duyệt phiếu nhập
               </Button>
             </div>
           </>

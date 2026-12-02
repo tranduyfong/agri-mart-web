@@ -16,10 +16,12 @@ const availableStock = (variant) => {
 };
 
 // FEFO: lô còn hàng gần hết hạn được bán trước, không phụ thuộc lô nào rẻ hơn.
+const sortLotsByExpiry = (lots) => [...lots].sort((a, b) =>
+    new Date(a.expiry_date) - new Date(b.expiry_date) || a.batch_code.localeCompare(b.batch_code));
+
 const getSaleLots = (variant) => {
     const today = parseDate(getToday());
-    return variant.stocks.filter((lot) => lot.quantity > 0 && new Date(lot.expiry_date) >= today)
-        .sort((a, b) => new Date(a.expiry_date) - new Date(b.expiry_date) || a.batch_code.localeCompare(b.batch_code));
+    return sortLotsByExpiry(variant.stocks.filter((lot) => lot.quantity > 0 && new Date(lot.expiry_date) >= today));
 };
 
 const getLotPrice = (variant, lot) => lot?.list_price ?? variant.list_price;
@@ -52,4 +54,4 @@ const getSaleQuote = (variant, quantity, discount = 0) => {
     };
 };
 
-module.exports = { availableStock, getSaleLots, getLotPrice, getVariantPrice, getSaleQuote };
+module.exports = { availableStock, sortLotsByExpiry, getSaleLots, getLotPrice, getVariantPrice, getSaleQuote };
