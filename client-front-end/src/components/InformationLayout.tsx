@@ -17,7 +17,7 @@ const InformationLayout = ({ title, description, children }: InformationLayoutPr
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${title} · Agri-Mart`;
+    document.title = `${title} · Chợ Gần Nhà`;
     return () => { document.title = previousTitle; };
   }, [title]);
 

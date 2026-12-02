@@ -37,7 +37,7 @@ const ChatMessages = ({ messages, customerView = false, hasMore, loadingOlder, o
       }}>
       {hasMore && <div className="text-center"><Button type="text" size="small" loading={loadingOlder} onClick={onOlder}>Xem tin nhắn trước</Button></div>}
       {!messages.length && <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 text-center text-gray-400">
-        <CommentOutlined className="text-4xl text-primary" /><p className="text-sm">Bắt đầu cuộc trò chuyện với Agri-Mart.</p>
+        <CommentOutlined className="text-4xl text-primary" /><p className="text-sm">Bắt đầu cuộc trò chuyện với Chợ Gần Nhà.</p>
         <p className="max-w-64 text-xs">Bạn có thể gửi tin nhắn hoặc hình ảnh để được hỗ trợ.</p>
       </div>}
       <Image.PreviewGroup>
@@ -60,7 +60,7 @@ const ChatMessages = ({ messages, customerView = false, hasMore, loadingOlder, o
                   {item.recommendations.map((product) => <p key={product.variant_id} className="mt-1">{product.name} · {product.quantity} {product.unit}{!product.available && ' (không còn đủ hàng)'}</p>)}
                 </div>}
                 <p className={'mt-1.5 px-1 text-[10px] text-gray-400 ' + (own ? 'text-right' : '')}>
-                  {item.sender_type === 'AI' ? 'Trợ lý AI' : own ? 'Bạn' : item.sender_type === 'CUSTOMER' ? item.sender_name : 'Agri-Mart'} · <time dateTime={item.created_at}>{date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</time>
+                  {item.sender_type === 'AI' ? 'Trợ lý AI' : own ? 'Bạn' : item.sender_type === 'CUSTOMER' ? item.sender_name : 'Chợ Gần Nhà'} · <time dateTime={item.created_at}>{date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</time>
                 </p>
               </div>
             </div>

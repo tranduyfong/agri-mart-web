@@ -14,7 +14,7 @@ const { getFoodGuidance } = require('../utils/foodGuidance.util');
 const waitingRooms = new Map();
 const activeRooms = new Set();
 const handoffText = 'Mình đã chuyển yêu cầu đến nhân viên cửa hàng. Bạn có thể nhắn thêm thông tin trong lúc chờ hỗ trợ nhé.';
-const offTopicText = 'Mình chỉ hỗ trợ các câu hỏi về cửa hàng, sản phẩm và cách mua hàng tại Agri-Mart. Bạn đang cần tìm sản phẩm nào?';
+const offTopicText = 'Mình chỉ hỗ trợ các câu hỏi về cửa hàng, sản phẩm và cách mua hàng tại Chợ Gần Nhà. Bạn đang cần tìm sản phẩm nào?';
 
 // Dùng cùng tồn còn hạn và ưu đãi như màn hình thanh toán, không đưa giá vốn cho AI.
 const productChoices = async (products) => {
@@ -82,7 +82,7 @@ const buildAnswer = async (history, catalog, request, guidance, feedback = '') =
     }
     return gemini.generateReply({
         store: {
-            name: 'Agri-Mart', shipping_fee: Number(process.env.SHIPPING_FEE || 15000),
+            name: 'Chợ Gần Nhà', shipping_fee: Number(process.env.SHIPPING_FEE || 15000),
             checkout: 'Khách xác nhận địa chỉ đã lưu và đặt hàng. Nhân viên gọi điện duyệt đơn trước khi khách được thanh toán VNPay. Có hỗ trợ COD.',
             other_policies: 'Chưa có thông tin chính thức khác. Chuyển nhân viên nếu khách hỏi chính sách không có trong dữ liệu.'
         },

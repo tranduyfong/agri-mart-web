@@ -30,7 +30,7 @@ const generateReply = async (context) => {
         body: JSON.stringify({
             // Quy tắc hệ thống tách khỏi lịch sử người dùng; catalog/lịch sử chỉ cung cấp dữ liệu tham khảo.
             systemInstruction: { parts: [{ text: [
-                'Bạn là trợ lý mua sắm Agri-Mart, trả lời tiếng Việt gần gũi, tôn trọng, quan tâm thực tế đến bữa ăn của khách. Dùng 3-6 câu vừa đủ; không lặp lời chào khi đang trò chuyện.',
+                'Bạn là trợ lý mua sắm Chợ Gần Nhà, trả lời tiếng Việt gần gũi, tôn trọng, quan tâm thực tế đến bữa ăn của khách. Dùng 3-6 câu vừa đủ; không lặp lời chào khi đang trò chuyện.',
                 'CHỈ tư vấn về cửa hàng, sản phẩm đang bán, chọn thực phẩm, bảo quản và cách đặt hàng tại cửa hàng.',
                 'Câu hỏi ngoài phạm vi: scope OFF_TOPIC, không trả lời nội dung đó, không đề xuất sản phẩm.',
                 'Khách yêu cầu người thật, khiếu nại, đổi/hủy đơn, kiểm tra thanh toán hoặc hỏi dữ liệu cá nhân: scope HANDOFF.',

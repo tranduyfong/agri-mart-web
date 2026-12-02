@@ -36,7 +36,7 @@ export const getOrderResultPath = (code: string) => ROUTES.ORDER_RESULT.replace(
 
 // Thông tin cửa hàng hiển thị trên thanh trên cùng
 export const STORE_INFO = {
-  name: 'Agri-Mart',
+  name: 'Chợ Gần Nhà',
   address: 'Hà Nội, Việt Nam',
   openingHours: 'Mở cửa 07:00 - 21:00 mỗi ngày',
   phone: '0123 456 789',
@@ -87,7 +87,7 @@ export const FOOTER_LINK_GROUPS = [
 
 // Dùng chung cho thanh điều hướng trong các trang thông tin.
 export const INFORMATION_LINKS = [
-  { label: 'Về Agri-Mart', path: ROUTES.ABOUT },
+  { label: 'Về Chợ Gần Nhà', path: ROUTES.ABOUT },
   { label: 'Ưu đãi & mã giảm giá', path: ROUTES.OFFERS },
   { label: 'Hướng dẫn mua hàng', path: ROUTES.SHOPPING_GUIDE },
   { label: 'Chính sách bán hàng', path: ROUTES.SALES_POLICY },

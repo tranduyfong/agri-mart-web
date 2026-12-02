@@ -20,7 +20,7 @@ const StaffLayout = () => {
   const section = NAV_ITEMS.find((item) => item.path !== '/' && pathname.startsWith(item.path)) || NAV_ITEMS[0];
   // Đặt tiêu đề tab trình duyệt theo mục nhân viên đang mở.
   useEffect(() => {
-    document.title = section.label + ' · Agri-Mart';
+    document.title = section.label + ' · Chợ Gần Nhà';
   }, [section.label]);
   return (
     <div className="min-h-screen">

@@ -8,7 +8,7 @@ const LoginPage = () => (
       <p className="mt-8 text-xs font-medium uppercase tracking-widest text-primary">Không gian nhân viên</p>
       <h1 className="mb-3 mt-3 text-2xl font-semibold">Chào mừng bạn trở lại</h1>
       <p className="mb-7 text-sm leading-6 text-muted">
-        Đăng nhập để quản lý công việc và chăm sóc khách hàng tại Agri-Mart.
+        Đăng nhập để quản lý công việc và chăm sóc khách hàng tại Chợ Gần Nhà.
       </p>
       <LoginForm />
     </div>

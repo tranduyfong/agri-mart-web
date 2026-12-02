@@ -86,7 +86,7 @@ const getRoom = async (id, userId, customer = false, before = '') => {
         messages: page.map((message) => ({
             id: message._id.toString(), client_id: message.client_id || null,
             sender_id: (message.sender_id?._id || message.sender_id)?.toString() || null,
-            sender_name: message.sender_id?.full_name || (message.sender_type === 'AI' ? 'Trợ lý' : 'Agri-Mart'),
+            sender_name: message.sender_id?.full_name || (message.sender_type === 'AI' ? 'Trợ lý' : 'Chợ Gần Nhà'),
             sender_type: message.sender_type, content: message.content, attachments: message.attachments || [], created_at: message.created_at,
             recommendations: recommendationsByMessage.get(String(message._id))
         }))

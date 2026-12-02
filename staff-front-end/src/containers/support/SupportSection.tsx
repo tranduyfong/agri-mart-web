@@ -96,7 +96,7 @@ const SupportSection = () => {
               <div className="flex items-center gap-2"><p className={'min-w-0 flex-1 truncate text-sm ' + (room.unread_count ? 'font-bold' : 'font-medium')}>{room.customer_name}</p>
                 <Badge count={room.unread_count} size="small" /></div>
               <p className={'mt-1 truncate text-xs ' + (room.unread_count ? 'font-semibold text-gray-700' : 'text-muted')}>
-                {room.last_message ? (room.last_message.sender_type !== 'CUSTOMER' ? 'Agri-Mart: ' : '') + (room.last_message.content || (room.last_message.has_images ? 'Đã gửi hình ảnh' : 'Tin nhắn')) : 'Chưa có tin nhắn'}</p>
+                {room.last_message ? (room.last_message.sender_type !== 'CUSTOMER' ? 'Chợ Gần Nhà: ' : '') + (room.last_message.content || (room.last_message.has_images ? 'Đã gửi hình ảnh' : 'Tin nhắn')) : 'Chưa có tin nhắn'}</p>
               <p className="mt-1 text-[10px] text-muted">{new Date(room.updated_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
             </div>
           </button>)}

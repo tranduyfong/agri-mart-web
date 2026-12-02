@@ -113,7 +113,7 @@ const deliverNewsletter = async (id) => {
                     );
                     const unsubscribeUrl = baseUrl + '/newsletter/unsubscribe/' + subscriber.unsubscribe_token;
                     const result = await transporter.sendMail({
-                        from: '"Agri-Mart" <' + process.env.EMAIL_USER + '>',
+                        from: '"Chợ Gần Nhà" <' + process.env.EMAIL_USER + '>',
                         to: recipient.email,
                         subject: item.subject,
                         text: item.content + '\n\nHủy đăng ký: ' + unsubscribeUrl,

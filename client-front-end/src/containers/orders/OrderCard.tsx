@@ -51,7 +51,7 @@ const OrderCard = ({ order }: { order: CheckoutOrder }) => {
                   alt={item.name}
                 />
               ) : (
-                <span className="text-xs text-gray-400">Agri-Mart</span>
+                <span className="text-xs text-gray-400">Chợ Gần Nhà</span>
               )}
             </div>
             <div className="min-w-0 flex-1">

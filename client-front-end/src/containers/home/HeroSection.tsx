@@ -25,7 +25,7 @@ const BANNERS = [
   {
     image: storeImage,
     title: 'Đi chợ thật tiện, chọn gì cũng có',
-    description: 'Mua sắm thực phẩm yêu thích ngay tại Agri-Mart.',
+    description: 'Mua sắm thực phẩm yêu thích ngay tại Chợ Gần Nhà.',
   },
 ];
 

@@ -13,14 +13,14 @@ const ChatWindow = ({ token }: { token: string | null }) => {
   const chat = useCustomerChat(token, open, atBottom);
   // Chỉ đổi kích thước khung, giữ nguyên lịch sử, bản nháp và ảnh đang chọn.
   return <div className="fixed bottom-5 right-4 z-[1050] sm:bottom-6 sm:right-6">
-    <section role="dialog" aria-label="Trò chuyện với Agri-Mart" aria-hidden={!open}
+    <section role="dialog" aria-label="Trò chuyện với Chợ Gần Nhà" aria-hidden={!open}
       style={{ display: open ? 'flex' : 'none' }}
       className={'flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl ' + (expanded
         ? 'fixed inset-x-3 top-3 bottom-24 sm:inset-x-6 sm:top-6 sm:mx-auto sm:max-w-[1100px]'
         : 'absolute bottom-20 right-0 h-[580px] max-h-[calc(100dvh-125px)] w-[380px] max-w-[calc(100vw-32px)]')}>
       <div className="flex shrink-0 items-center gap-3 border-b border-gray-100 bg-white px-4 py-3">
         <Avatar size={42} icon={<CustomerServiceOutlined />} style={{ backgroundColor: '#12b80a' }} />
-        <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-gray-900">Agri-Mart hỗ trợ</p>
+        <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-gray-900">Chợ Gần Nhà hỗ trợ</p>
           <p className="mt-0.5 text-[11px] text-gray-400">{!token ? 'Luôn sẵn sàng lắng nghe bạn' : !chat.connected ? 'Đang kết nối lại...'
             : chat.room?.status === 'STAFF_ACTIVE' ? 'Nhân viên đang hỗ trợ bạn' : chat.room?.waiting_for_staff ? 'Đang chờ nhân viên'
               : chat.room?.ai_enabled ? 'Trợ lý mua sắm AI' : 'Kết nối trực tiếp'}</p></div>

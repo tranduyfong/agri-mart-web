@@ -21,7 +21,7 @@ export const INFORMATION_PAGES: InformationContent[] = [
   {
     path: ROUTES.SHOPPING_GUIDE,
     title: 'Hướng dẫn mua hàng',
-    description: 'Từ chọn món đến nhận hàng, cùng Agri-Mart chuẩn bị một giỏ thực phẩm phù hợp với bạn.',
+    description: 'Từ chọn món đến nhận hàng, cùng Chợ Gần Nhà chuẩn bị một giỏ thực phẩm phù hợp với bạn.',
     highlights: ['Chọn đúng quy cách', 'Xác nhận trước thanh toán', 'Theo dõi đơn trực tuyến'],
     sections: [
       { id: 'choose', title: '1. Tìm và chọn sản phẩm', paragraphs: ['Vào Cửa hàng, tìm theo tên sản phẩm hoặc lọc theo danh mục. Bạn có thể sắp xếp theo giá, sản phẩm mới nhất hoặc bán chạy để lựa chọn dễ hơn.'], points: ['Mở chi tiết để xem hình ảnh, mô tả, quy cách bán và tình trạng còn hàng.', 'Chọn đúng quy cách như kg, bó, khay hoặc túi; điều chỉnh số lượng theo bước bán hiển thị.'], link: { label: 'Khám phá cửa hàng', path: ROUTES.SHOP } },
@@ -34,7 +34,7 @@ export const INFORMATION_PAGES: InformationContent[] = [
   {
     path: ROUTES.SALES_POLICY,
     title: 'Chính sách bán hàng',
-    description: 'Thông tin rõ ràng về sản phẩm, giá bán và cách đơn hàng của bạn được tiếp nhận tại Agri-Mart.',
+    description: 'Thông tin rõ ràng về sản phẩm, giá bán và cách đơn hàng của bạn được tiếp nhận tại Chợ Gần Nhà.',
     highlights: ['Giá theo quy cách bán', 'Kiểm tra hàng trước xác nhận', 'Tổng tiền rõ ràng'],
     sections: [
       { id: 'products', title: 'Thông tin sản phẩm', paragraphs: ['Mỗi sản phẩm có tên, hình ảnh, mô tả và các quy cách bán để bạn tham khảo trước khi mua. Hình ảnh mang tính minh họa; kích thước, màu sắc thực phẩm tự nhiên có thể khác nhau giữa các đợt hàng.', 'Hãy kiểm tra đơn vị bán và số lượng đã chọn. Sản phẩm hết hàng hoặc ngừng bán có thể không còn đặt mua được.'] },
@@ -52,9 +52,9 @@ export const INFORMATION_PAGES: InformationContent[] = [
     sections: [
       { id: 'total', title: 'Kiểm tra số tiền cần thanh toán', paragraphs: ['Màn hình thanh toán hiển thị tiền hàng, ưu đãi, mã giảm giá và phí giao hàng. Kiểm tra tổng cuối cùng cùng thông tin nhận hàng trước khi xác nhận đặt.'] },
       { id: 'cod', title: 'Thanh toán khi nhận hàng — COD', paragraphs: ['Sau khi cửa hàng xác nhận và giao đơn, bạn thanh toán số tiền cần thu khi nhận hàng. Đối chiếu số tiền với thông tin đơn đã đặt.', 'Trạng thái đã thanh toán được cập nhật khi nhân viên xác nhận giao hàng và thu tiền.'] },
-      { id: 'vnpay', title: 'Thanh toán trực tuyến qua VNPay', points: ['Đặt đơn với phương thức VNPay và chờ nhân viên xác nhận.', 'Khi đơn đã được xác nhận, mở chi tiết đơn và chọn tiếp tục thanh toán.', 'Website chuyển bạn tới trang thanh toán VNPay để thực hiện các bước được hướng dẫn.', 'Sau khi quay lại Agri-Mart, kiểm tra kết quả thanh toán và trạng thái đơn.'], paragraphs: ['Thời hạn thanh toán được hiển thị tại đơn hàng. Nếu hết thời hạn hoặc đơn đã hủy, không tiếp tục dùng liên kết thanh toán cũ.'], link: { label: 'Mở danh sách đơn hàng', path: ROUTES.ORDERS } },
+      { id: 'vnpay', title: 'Thanh toán trực tuyến qua VNPay', points: ['Đặt đơn với phương thức VNPay và chờ nhân viên xác nhận.', 'Khi đơn đã được xác nhận, mở chi tiết đơn và chọn tiếp tục thanh toán.', 'Website chuyển bạn tới trang thanh toán VNPay để thực hiện các bước được hướng dẫn.', 'Sau khi quay lại Chợ Gần Nhà, kiểm tra kết quả thanh toán và trạng thái đơn.'], paragraphs: ['Thời hạn thanh toán được hiển thị tại đơn hàng. Nếu hết thời hạn hoặc đơn đã hủy, không tiếp tục dùng liên kết thanh toán cũ.'], link: { label: 'Mở danh sách đơn hàng', path: ROUTES.ORDERS } },
       { id: 'pending', title: 'Giao dịch chưa có kết quả rõ ràng', paragraphs: ['Nếu tài khoản đã bị trừ tiền nhưng đơn chưa cập nhật, mở lại chi tiết đơn để kiểm tra thanh toán. Hạn chế thanh toán lại ngay khi chưa xác định kết quả giao dịch trước.', 'Gửi nhân viên mã đơn, thời điểm giao dịch và ảnh kết quả thanh toán đã che thông tin nhạy cảm để hỗ trợ đối chiếu.'] },
-      { id: 'safety', title: 'Bảo vệ thông tin thanh toán', points: ['Chỉ nhập thông tin ngân hàng trên trang thanh toán của cổng VNPay sau khi kiểm tra địa chỉ trang.', 'Không gửi mật khẩu ngân hàng, mã OTP hoặc thông tin thẻ đầy đủ trong hội thoại.', 'Agri-Mart không yêu cầu bạn cung cấp OTP ngân hàng cho nhân viên để xác nhận đơn.'], link: { label: 'Xem chính sách bảo mật', path: ROUTES.PRIVACY_POLICY } },
+      { id: 'safety', title: 'Bảo vệ thông tin thanh toán', points: ['Chỉ nhập thông tin ngân hàng trên trang thanh toán của cổng VNPay sau khi kiểm tra địa chỉ trang.', 'Không gửi mật khẩu ngân hàng, mã OTP hoặc thông tin thẻ đầy đủ trong hội thoại.', 'Chợ Gần Nhà không yêu cầu bạn cung cấp OTP ngân hàng cho nhân viên để xác nhận đơn.'], link: { label: 'Xem chính sách bảo mật', path: ROUTES.PRIVACY_POLICY } },
     ],
   },
   {
@@ -73,7 +73,7 @@ export const INFORMATION_PAGES: InformationContent[] = [
   {
     path: ROUTES.RETURN_POLICY,
     title: 'Đổi trả & hoàn tiền',
-    description: 'Có vấn đề với hàng đã nhận? Agri-Mart sẽ cùng bạn kiểm tra thông tin và thống nhất cách xử lý.',
+    description: 'Có vấn đề với hàng đã nhận? Chợ Gần Nhà sẽ cùng bạn kiểm tra thông tin và thống nhất cách xử lý.',
     highlights: ['Gửi mã đơn và hình ảnh', 'Kiểm tra tình trạng hàng', 'Theo dõi việc hoàn tiền'],
     sections: [
       { id: 'cases', title: 'Những trường hợp cần phản ánh', points: ['Nhận sai sản phẩm, sai quy cách hoặc thiếu số lượng so với đơn.', 'Bao bì bị rách, có dấu hiệu hư hỏng hoặc thực phẩm có tình trạng bất thường khi nhận.', 'Sản phẩm có thông tin hoặc hạn sử dụng không phù hợp với hàng được giao.'], paragraphs: ['Vui lòng kiểm tra khi nhận và thông báo sớm ngay khi phát hiện, đặc biệt với thực phẩm tươi sống. Nếu có vấn đề an toàn thực phẩm, tạm ngừng sử dụng sản phẩm và giữ lại thông tin để cửa hàng kiểm tra.'] },
@@ -86,7 +86,7 @@ export const INFORMATION_PAGES: InformationContent[] = [
   {
     path: ROUTES.PRIVACY_POLICY,
     title: 'Chính sách bảo mật',
-    description: 'Tìm hiểu những thông tin được sử dụng khi bạn mua sắm, thanh toán và trò chuyện tại Agri-Mart.',
+    description: 'Tìm hiểu những thông tin được sử dụng khi bạn mua sắm, thanh toán và trò chuyện tại Chợ Gần Nhà.',
     highlights: ['Dữ liệu phục vụ mua hàng', 'Chủ động quản lý tài khoản', 'Lưu ý khi dùng trò chuyện AI'],
     sections: [
       { id: 'data', title: 'Thông tin được sử dụng', points: ['Thông tin tài khoản như họ tên, email, số điện thoại và ảnh đại diện nếu bạn cung cấp.', 'Địa chỉ nhận hàng, giỏ hàng, danh sách yêu thích và thông tin các đơn đã đặt.', 'Nội dung, ảnh bạn gửi trong hội thoại và trạng thái đọc tin phục vụ hỗ trợ.', 'Email đăng ký bản tin và trạng thái nhận bản tin của bạn.'] },
@@ -99,7 +99,7 @@ export const INFORMATION_PAGES: InformationContent[] = [
   {
     path: ROUTES.TERMS,
     title: 'Điều khoản sử dụng',
-    description: 'Những nguyên tắc chung giúp bạn sử dụng tài khoản, mua hàng và nhận hỗ trợ tại Agri-Mart.',
+    description: 'Những nguyên tắc chung giúp bạn sử dụng tài khoản, mua hàng và nhận hỗ trợ tại Chợ Gần Nhà.',
     highlights: ['Thông tin trung thực', 'Giữ an toàn tài khoản', 'Kiểm tra trước khi đặt'],
     sections: [
       { id: 'account', title: 'Tài khoản và trách nhiệm sử dụng', paragraphs: ['Cung cấp thông tin chính xác để cửa hàng xác thực tài khoản và liên hệ khi xử lý đơn. Bạn có trách nhiệm giữ mật khẩu an toàn và đăng xuất trên thiết bị dùng chung.', 'Không sử dụng tài khoản của người khác, giả mạo thông tin, gửi nội dung gây hại hoặc thực hiện hành vi làm gián đoạn hoạt động website.'] },

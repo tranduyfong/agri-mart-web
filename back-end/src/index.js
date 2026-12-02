@@ -15,6 +15,7 @@ socketConfig.init(server);
 
 // Middleware chạy theo thứ tự này: cho phép truy cập API, đọc body và phục vụ file trước khi tìm route.
 app.use(cors());
+app.get('/health', (_req, res) => res.sendStatus(200));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));

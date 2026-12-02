@@ -14,7 +14,7 @@ const AdminLayout = () => {
   const section = NAV_ITEMS.find((item) => item.path !== '/' && pathname.startsWith(item.path)) || NAV_ITEMS[0];
   // Đổi route thì cập nhật tiêu đề tab, vị trí cuộn và các vùng áp dụng AOS.
   useEffect(() => {
-    document.title = section.label + ' · Agri-Mart';
+    document.title = section.label + ' · Chợ Gần Nhà';
     window.scrollTo({ top: 0 });
     const frame = requestAnimationFrame(() => AOS.refreshHard());
     return () => cancelAnimationFrame(frame);

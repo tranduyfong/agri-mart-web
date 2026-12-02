@@ -217,7 +217,7 @@ const OrderResultSection = () => {
                     : isPending
                       ? 'Nhân viên đã xác nhận đơn. Bạn có 15 phút từ lúc duyệt để thanh toán qua VNPay.'
                       : order.status === 'COMPLETED'
-                        ? 'Cảm ơn bạn đã mua sắm tại Agri-Mart. Chúc bạn có những bữa ăn ngon!'
+                        ? 'Cảm ơn bạn đã mua sắm tại Chợ Gần Nhà. Chúc bạn có những bữa ăn ngon!'
                         : order.status === 'SHIPPING'
                           ? 'Đơn hàng đang trên đường đến bạn. Vui lòng giữ liên lạc để nhận hàng.'
                           : isCod

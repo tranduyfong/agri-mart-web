@@ -19,7 +19,7 @@ const ContentEditor = ({ value = '', onChange }: { value?: string; onChange?: (v
         <Button onClick={() => insert('*', '*', 'In nghiêng')}>
           <em>I</em>
         </Button>
-        <Button onClick={() => insert('[', '](https://agrimart.vn)', 'Tên liên kết')}>Liên kết</Button>
+        <Button onClick={() => insert('[', '](https://example.com)', 'Tên liên kết')}>Liên kết</Button>
         <Button onClick={() => insert('![', '](https://...)', 'Mô tả ảnh')}>Chèn ảnh</Button>
       </Space>
       <textarea
