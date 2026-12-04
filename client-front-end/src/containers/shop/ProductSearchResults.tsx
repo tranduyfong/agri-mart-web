@@ -1,7 +1,9 @@
 // Đồng bộ tìm kiếm/bộ lọc/sắp xếp/phân trang với URL và hiển thị từ khóa sửa lỗi nếu backend có gợi ý.
 import { useSearchParams } from 'react-router-dom';
-import { Checkbox, Empty, Pagination, Select } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { Button, Checkbox, Drawer, Empty, Pagination, Select } from 'antd';
+import { FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import ProductSearchBox from '../../components/ProductSearchBox';
 import ProductCard from '../../components/ProductCard';
 import ProductCardSkeleton from '../../components/ProductCardSkeleton';
 import useCategories from '../../hooks/useCategories';
@@ -19,6 +21,18 @@ const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
 
 const PAGE_SIZE = 20;
 
+type Filters = { categoryId?: string; sort: ProductSort; isOnSale: boolean };
+
+function ShopSearch({ keyword, filters, onSearch }: { keyword: string; filters: Filters; onSearch: (value: string) => void }) {
+  const [value, setValue] = useState(keyword);
+  const submit = () => onSearch(value.trim());
+  return <div className="mb-6 flex max-w-2xl gap-2">
+    <div className="min-w-0 flex-1"><ProductSearchBox id="shop-search" value={value} onChange={setValue}
+      onSearch={submit} categoryId={filters.categoryId} onSale={filters.isOnSale || undefined} /></div>
+    <Button type="primary" size="large" onClick={submit}>Tìm kiếm</Button>
+  </div>;
+}
+
 // Danh sách sản phẩm của trang cửa hàng: tìm kiếm, lọc danh mục, sắp xếp, phân trang
 // Điều kiện lọc lưu trên đường dẫn, VD: /shop?keyword=cà chua&category_id=2&sort=price_asc&pageNumber=0
 // -> F5 hoặc gửi link cho người khác vẫn giữ nguyên kết quả
@@ -32,6 +46,8 @@ const ProductSearchResults = () => {
   const isOnSale = searchParams.get('on_sale') === 'true';
   const sort = (searchParams.get('sort') as ProductSort) || 'best_selling';
   const pageNumber = Number(searchParams.get('pageNumber')) || 0;
+  const filters = { categoryId, sort, isOnSale };
+  const [draft, setDraft] = useState<Filters | null>(null);
 
   // 2. Gọi API theo điều kiện
   const { products, totalElements, isLoading, suggestedKeyword } = useProducts({
@@ -59,6 +75,21 @@ const ProductSearchResults = () => {
 
   // Tiêu đề theo điều kiện đang lọc
   const categoryName = categories.find((category) => category.id === categoryId)?.name;
+  const applyFilters = (next: Filters) => {
+    const params = new URLSearchParams(searchParams);
+    params.delete('pageNumber');
+    if (next.categoryId) params.set('category_id', next.categoryId); else params.delete('category_id');
+    if (next.isOnSale) params.set('on_sale', 'true'); else params.delete('on_sale');
+    params.set('sort', next.sort);
+    setSearchParams(params);
+  };
+  const filterControls = (values: Filters, change: (next: Filters) => void) => <>
+    <Checkbox checked={values.isOnSale} onChange={(e) => change({ ...values, isOnSale: e.target.checked })}>Đang giảm giá</Checkbox>
+    <Select aria-label="Danh mục" allowClear className="w-full md:w-48" placeholder="Tất cả danh mục" value={values.categoryId}
+      onChange={(categoryId) => change({ ...values, categoryId })} options={categories.map(c => ({ value: c.id, label: c.name }))} />
+    <Select aria-label="Sắp xếp" className="w-full md:w-48" value={values.sort}
+      onChange={(sort) => change({ ...values, sort })} options={SORT_OPTIONS} />
+  </>;
   let title = 'Tất cả sản phẩm';
   if (keyword) title = `Kết quả tìm kiếm cho "${keyword}"`;
   else if (categoryName) title = categoryName;
@@ -73,29 +104,20 @@ const ProductSearchResults = () => {
           <p className="mt-1 text-sm text-gray-500">{isLoading ? 'Đang tải...' : `${totalElements} sản phẩm`}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Checkbox
-            checked={isOnSale}
-            onChange={(event) => updateParam('on_sale', event.target.checked ? 'true' : undefined)}
-          >
-            Đang giảm giá
-          </Checkbox>
-          <Select
-            allowClear
-            className="w-48"
-            placeholder="Tất cả danh mục"
-            value={categoryId}
-            onChange={(value) => updateParam('category_id', value ? String(value) : undefined)}
-            options={categories.map((category) => ({ value: category.id, label: category.name }))}
-          />
-          <Select
-            className="w-48"
-            value={sort}
-            onChange={(value) => updateParam('sort', value)}
-            options={SORT_OPTIONS}
-          />
-        </div>
+        <div className="hidden flex-wrap items-center gap-3 md:flex">{filterControls(filters, applyFilters)}</div>
       </div>
+      <ShopSearch key={keyword} keyword={keyword} filters={filters} onSearch={value => updateParam('keyword', value)} />
+      <button type="button" aria-haspopup="dialog" aria-expanded={!!draft} onClick={() => setDraft(filters)}
+        className="fixed top-1/3 right-0 z-30 flex items-center gap-1 rounded-l-full bg-linear-to-r from-primary to-primary-dark px-3 py-2 text-sm font-semibold text-white shadow-md md:hidden">
+        <FilterOutlined /> Bộ lọc
+      </button>
+      <Drawer title="Bộ lọc sản phẩm" placement="right" open={!!draft} onClose={() => setDraft(null)}
+        size="min(85vw, 360px)" footer={<Button type="primary" block size="large" onClick={() => {
+          if (draft) applyFilters(draft);
+          setDraft(null);
+        }}>Áp dụng</Button>}>
+        {draft && <div className="grid gap-5">{filterControls(draft, setDraft)}</div>}
+      </Drawer>
 
       {suggestedKeyword && (
         <div

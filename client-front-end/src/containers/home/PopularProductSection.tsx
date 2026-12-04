@@ -99,7 +99,8 @@ const PopularProductSection = () => {
         key={activeFilterKey}
         title="Sản phẩm nổi bật"
         linkTo={`${ROUTES.SHOP}?${params.toString()}`}
-        itemClassName="w-52 sm:w-56"
+        mobileGrid
+        itemClassName="min-w-0 sm:w-56"
       >
         {!isLoading && products.length === 0 ? (
           <Empty description="Chưa có sản phẩm nào" />

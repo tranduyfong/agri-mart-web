@@ -11,10 +11,11 @@ interface HorizontalSectionProps {
   itemClassName: string;
   linkTo?: string;
   extra?: ReactNode;
+  mobileGrid?: boolean;
 }
 
 // Dùng chung cho danh mục, khuyến mãi và sản phẩm. Vuốt được trên điện thoại.
-const HorizontalSection = ({ title, children, itemClassName, linkTo, extra }: HorizontalSectionProps) => {
+const HorizontalSection = ({ title, children, itemClassName, linkTo, extra, mobileGrid }: HorizontalSectionProps) => {
   const id = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ const HorizontalSection = ({ title, children, itemClassName, linkTo, extra }: Ho
       <SectionHeader title={title} linkTo={linkTo} extra={extra} />
       <div className="flex items-center gap-2 sm:gap-3">
         <Button
-          className="shrink-0 bg-white shadow-sm"
+          className={`shrink-0 bg-white shadow-sm ${mobileGrid ? 'max-sm:hidden!' : ''}`}
           shape="circle"
           icon={<LeftOutlined />}
           disabled={!canScroll.left}
@@ -73,7 +74,7 @@ const HorizontalSection = ({ title, children, itemClassName, linkTo, extra }: Ho
           aria-label={title}
           className="horizontal-scroll min-w-0 flex-1 overflow-x-auto overscroll-x-contain pb-3"
         >
-          <div ref={trackRef} className="flex w-max min-w-full gap-4">
+          <div ref={trackRef} className={mobileGrid ? 'grid grid-cols-2 gap-3 sm:flex sm:w-max sm:gap-4' : 'flex w-max min-w-full gap-4'}>
             {items.map((item, index) => (
               <div key={index} className={`shrink-0 ${itemClassName}`}>
                 {item}
@@ -82,7 +83,7 @@ const HorizontalSection = ({ title, children, itemClassName, linkTo, extra }: Ho
           </div>
         </div>
         <Button
-          className="shrink-0 bg-white shadow-sm"
+          className={`shrink-0 bg-white shadow-sm ${mobileGrid ? 'max-sm:hidden!' : ''}`}
           shape="circle"
           icon={<RightOutlined />}
           disabled={!canScroll.right}

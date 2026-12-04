@@ -5,8 +5,8 @@ import type { ThemeConfig } from 'antd';
 // Màu ở đây phải giống với màu khai báo trong src/index.css
 const antdTheme: ThemeConfig = {
   token: {
-    colorPrimary: '#12b80a',
-    colorLink: '#12b80a',
+    colorPrimary: '#357d50',
+    colorLink: '#357d50',
     borderRadius: 8,
     fontFamily: "'Be Vietnam Pro', sans-serif",
     fontSize: 16,

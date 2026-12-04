@@ -60,14 +60,14 @@ const ProductCard = ({ product }: ProductCardProps) => {
   return (
     <div className="flex h-full flex-col rounded-xl border border-gray-100 bg-white p-3 transition hover:shadow-md">
       {/* Ảnh sản phẩm */}
-      <div className="relative flex h-32 items-center justify-center rounded-lg">
+      <div className="relative flex aspect-square sm:aspect-auto sm:h-32 items-center justify-center rounded-lg">
         <Link
           to={detailPath}
           aria-label={`Xem ${product.name}`}
           className="flex h-full w-full items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
         >
           {imageUrl ? (
-            <img src={imageUrl} alt={product.name} loading="lazy" className="h-24 w-24 object-contain" />
+            <img src={imageUrl} alt={product.name} loading="lazy" className="h-full w-full object-contain sm:p-2" />
           ) : (
             <ShoppingOutlined className="text-4xl text-gray-300" />
           )}

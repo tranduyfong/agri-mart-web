@@ -22,7 +22,7 @@ const ProductHighlightColumn = ({ title, query }: ProductHighlightColumnProps) =
   return (
     <div>
       <h3 className="mb-3 text-lg font-bold text-gray-900">{title}</h3>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-4">
         {isLoading
           ? Array.from({ length: PRODUCTS_PER_COLUMN }).map((_, index) => <ProductCardSkeleton key={index} />)
           : products.map((product) => <ProductCard key={product.id} product={product} />)}

@@ -6,8 +6,8 @@ import type { ProductDetail, ProductListItem, ProductListResponse, ProductQuery 
 
 // Lấy danh sách sản phẩm đang bán (có tìm kiếm, lọc, sắp xếp, phân trang)
 // VD: getProducts({ sort: 'best_selling', pageSize: 10 })
-const getProducts = async (query: ProductQuery) => {
-  const response = await apiClient.get<ProductListResponse>('/product', { params: query });
+const getProducts = async (query: ProductQuery, signal?: AbortSignal) => {
+  const response = await apiClient.get<ProductListResponse>('/product', { params: query, signal });
   return response.data;
 };
 

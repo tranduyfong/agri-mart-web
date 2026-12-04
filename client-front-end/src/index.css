@@ -8,8 +8,8 @@
 
 /* Màu sắc và font dùng chung cho toàn bộ giao diện (dùng được như class: bg-primary, text-primary...) */
 @theme {
-  --color-primary: #12b80a;
-  --color-primary-dark: #0b7d05;
+  --color-primary: #357d50;
+  --color-primary-dark: #194f35;
   --color-page-gray: #f3f4f3;
 
   --font-sans: 'Be Vietnam Pro', sans-serif;
