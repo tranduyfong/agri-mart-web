@@ -129,7 +129,7 @@ const HeroSection = () => {
 
       {/* Khung tìm kiếm nằm đè lên mép dưới của ảnh */}
       <div className="relative z-20 mx-auto -mt-10 max-w-7xl px-4">
-        <div className="market-search-band flex flex-col gap-3 rounded-2xl p-4 shadow-lg md:flex-row md:items-end">
+        <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-lg md:flex-row md:items-end">
           <div className="flex-1">
             <label htmlFor="home-product-search" className="mb-1.5 block text-xs font-semibold text-gray-900">Tìm sản phẩm</label>
             <ProductSearchBox id="home-product-search" value={keyword} onChange={setKeyword}
@@ -137,7 +137,7 @@ const HeroSection = () => {
           </div>
 
           <div className="md:w-72">
-            <p className="mb-1.5 w-fit rounded bg-white/90 px-1.5 text-xs font-semibold text-green-950">Danh mục</p>
+            <p className="mb-1.5 text-xs font-semibold text-gray-900">Danh mục</p>
             <Select
               size="large"
               allowClear

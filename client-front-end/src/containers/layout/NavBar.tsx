@@ -94,7 +94,7 @@ const NavBar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-100 bg-white after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:bg-linear-to-r after:from-[#d8efb5] after:via-[#85c48c] after:to-[#19563b]">
+    <header className="sticky top-0 z-40 border-b border-gray-100 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-3 sm:px-4">
         <Logo />
 
