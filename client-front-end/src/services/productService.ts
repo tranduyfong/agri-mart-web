@@ -11,6 +11,19 @@ const getProducts = async (query: ProductQuery, signal?: AbortSignal) => {
   return response.data;
 };
 
+// Suggestions and the results screen share the same first page, including a request still in flight.
+let recentSearch: { key: string; at: number; page: Promise<ProductListResponse> } | undefined;
+const searchFirstPage = (query: ProductQuery) => {
+  const params = { keyword: query.keyword, category_id: query.category_id, on_sale: query.on_sale,
+    sort: query.sort || 'best_selling', pageNumber: 0, pageSize: 20 };
+  const key = JSON.stringify(params);
+  if (recentSearch?.key === key && Date.now() - recentSearch.at < 10000) return recentSearch.page;
+  const page = getProducts(params);
+  recentSearch = { key, at: Date.now(), page };
+  void page.catch(() => { if (recentSearch?.page === page) recentSearch = undefined; });
+  return page;
+};
+
 // Khách hàng xem chi tiết sản phẩm theo slug, không cần đăng nhập
 const getProductDetail = async (slug: string) => {
   const response = await apiClient.get<ApiResponse<ProductDetail>>(`/product/${encodeURIComponent(slug)}`);
@@ -18,6 +31,7 @@ const getProductDetail = async (slug: string) => {
 };
 
 const productService = {
+  searchFirstPage,
   getProducts,
   getProductDetail,
   getRelatedProducts: async (id: string) => {

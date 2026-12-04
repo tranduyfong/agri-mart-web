@@ -4,7 +4,7 @@ import { Input, type InputRef } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import Typed from 'typed.js';
 import productService from '../services/productService';
-import type { ProductListItem } from '../types/product';
+import type { ProductListItem, ProductSort } from '../types/product';
 import { getProductDetailPath } from '../utils/constants';
 import { getFileUrl } from '../utils/fileUrl';
 
@@ -16,16 +16,18 @@ interface Props {
   onSearch: () => void;
   categoryId?: string;
   onSale?: boolean;
+  sort?: ProductSort;
   animate?: boolean;
 }
 
-export default function ProductSearchBox({ id, value, onChange, onSearch, categoryId, onSale, animate }: Props) {
+export default function ProductSearchBox({ id, value, onChange, onSearch, categoryId, onSale, sort, animate }: Props) {
+  const box = useRef<HTMLDivElement>(null);
   const inputRef = useRef<InputRef>(null);
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [result, setResult] = useState<{ key: string; items: ProductListItem[] }>();
   const term = value.trim();
-  const key = JSON.stringify([term, categoryId, onSale]);
+  const key = JSON.stringify([term, categoryId, onSale, sort]);
   const open = focused && !dismissed && !!term;
   const animateHint = animate && !focused && !value;
 
@@ -42,20 +44,37 @@ export default function ProductSearchBox({ id, value, onChange, onSearch, catego
 
   useEffect(() => {
     if (!open) return;
-    const controller = new AbortController();
+    let active = true;
     const timer = window.setTimeout(async () => {
       try {
-        const response = await productService.getProducts({ keyword: term, category_id: categoryId, on_sale: onSale, pageSize: 5 }, controller.signal);
-        if (!controller.signal.aborted) setResult({ key, items: response.data });
+        const response = await productService.searchFirstPage({ keyword: term, category_id: categoryId, on_sale: onSale, sort });
+        if (active) setResult({ key, items: response.data.slice(0, 5) });
       } catch { /* The full search remains available on failure. */ }
-    }, 350);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [open, term, categoryId, onSale, key]);
+    }, 300);
+    return () => { window.clearTimeout(timer); active = false; };
+  }, [open, term, categoryId, onSale, sort, key]);
+
+  useEffect(() => {
+    if (!focused) return;
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !box.current?.contains(event.target)) setFocused(false);
+    };
+    document.addEventListener('pointerdown', closeOutside, true);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside, true);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, [focused]);
 
   return (
-    <div className="relative" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-    }} onKeyDown={(event) => { if (event.key === 'Escape') { inputRef.current?.focus(); setDismissed(true); } }}>
+    <div ref={box} className="relative" onKeyDown={(event) => {
+      if (event.key === 'Escape') { inputRef.current?.focus(); setDismissed(true); }
+      if (event.key === 'ArrowDown' && event.target === inputRef.current?.input && open) {
+        const first = box.current?.querySelector('li a');
+        if (first instanceof HTMLElement) { event.preventDefault(); first.focus(); }
+      }
+    }}>
       <Input id={id} ref={inputRef} size="large" prefix={<SearchOutlined />} aria-label="Tìm sản phẩm"
         autoComplete="off" value={value} placeholder={hint}
         onFocus={() => { setFocused(true); setDismissed(false); }}
@@ -65,7 +84,7 @@ export default function ProductSearchBox({ id, value, onChange, onSearch, catego
         <ul aria-label="Sản phẩm gợi ý" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl border border-green-100 bg-white p-1 shadow-lg">
           {result.items.map((item) => (
             <li key={item.id}>
-              <Link className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-900 hover:bg-green-50 focus:bg-green-50" to={getProductDetailPath(item.slug)}>
+              <Link onClick={() => setDismissed(true)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-900 hover:bg-green-50 focus:bg-green-50" to={getProductDetailPath(item.slug)}>
                 {item.thumbnail_url && <img className="size-9 shrink-0 rounded-md object-contain" alt="" src={getFileUrl(item.thumbnail_url) || undefined} />}
                 {item.name}
               </Link>

@@ -19,8 +19,10 @@ const useProducts = (query: ProductQuery) => {
   useEffect(() => {
     let isOutdated = false; // Query đã đổi trước khi API trả về -> bỏ qua kết quả cũ
 
-    productService
-      .getProducts(JSON.parse(queryKey))
+    const params: ProductQuery = JSON.parse(queryKey);
+    const request = params.keyword && !params.pageNumber && params.pageSize === 20 && params.min_price == null && params.max_price == null
+      ? productService.searchFirstPage(params) : productService.getProducts(params);
+    request
       .then((response) => {
         if (isOutdated) return;
         setProducts(response.data);

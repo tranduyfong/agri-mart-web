@@ -18,6 +18,10 @@
   --text-base: 1.0625rem;
 }
 
+.market-search-band {
+  background: linear-gradient(105deg, #e2f5c8 0%, #a9db90 40%, #509768 68%, #19563b 100%);
+}
+
 body {
   margin: 0;
   background-color: #ffffff;

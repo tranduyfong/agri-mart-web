@@ -26,9 +26,9 @@ type Filters = { categoryId?: string; sort: ProductSort; isOnSale: boolean };
 function ShopSearch({ keyword, filters, onSearch }: { keyword: string; filters: Filters; onSearch: (value: string) => void }) {
   const [value, setValue] = useState(keyword);
   const submit = () => onSearch(value.trim());
-  return <div className="mb-6 flex max-w-2xl gap-2">
+  return <div className="market-search-band relative z-20 mb-6 flex max-w-2xl gap-2 rounded-2xl p-3">
     <div className="min-w-0 flex-1"><ProductSearchBox id="shop-search" value={value} onChange={setValue}
-      onSearch={submit} categoryId={filters.categoryId} onSale={filters.isOnSale || undefined} /></div>
+      onSearch={submit} categoryId={filters.categoryId} onSale={filters.isOnSale || undefined} sort={filters.sort} /></div>
     <Button type="primary" size="large" onClick={submit}>Tìm kiếm</Button>
   </div>;
 }
